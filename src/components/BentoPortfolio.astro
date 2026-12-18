@@ -1,0 +1,384 @@
+---
+import { translations, type Lang } from '../i18n/translations';
+import { experiences, profile, projects, socials, techStack } from '../data/portfolio';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translations[lang];
+const year = new Date().getFullYear();
+---
+
+<div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+  <!-- Top Navigation Bar -->
+  <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <a
+      href={lang === 'id' ? '/' : '/en'}
+      class="bento-card inline-flex items-center gap-2.5 px-4 py-2 text-sm font-bold tracking-tight"
+    >
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+      </span>
+      <span>{profile.name.toLowerCase()}.dev</span>
+    </a>
+
+    <div class="flex items-center gap-2">
+      <div class="bento-card hidden items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-600 sm:inline-flex dark:text-zinc-300">
+        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        <span>{t.nav.available}</span>
+      </div>
+
+      <!-- Language Switcher -->
+      <a
+        href={t.nav.switchLangHref}
+        class="bento-card font-mono-code inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold hover:border-amber-400 dark:hover:border-amber-500"
+        aria-label="Switch language"
+      >
+        <span class="text-zinc-400">{lang.toUpperCase()}</span>
+        <span class="text-zinc-300 dark:text-zinc-600">/</span>
+        <span class="text-amber-600 dark:text-amber-400">{t.nav.switchLangLabel}</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        class="bento-card inline-flex h-9 w-9 cursor-pointer items-center justify-center text-zinc-700 hover:border-amber-400 dark:text-zinc-200 dark:hover:border-amber-500"
+        aria-label={t.nav.toggleTheme}
+        title={t.nav.toggleTheme}
+      >
+        <!-- Sun icon (shown in dark mode) -->
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <!-- Moon icon (shown in light mode) -->
+        <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bento Grid -->
+  <main class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <!-- 1. Hero / Bio Card -->
+    <section class="bento-card relative flex flex-col justify-between overflow-hidden p-6 sm:p-8 md:col-span-2 lg:col-span-2 lg:row-span-2">
+      <div class="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-amber-300/25 blur-3xl dark:bg-amber-500/15"></div>
+
+      <div>
+        <div class="mb-5 flex items-center gap-4">
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-orange-300 to-rose-300 text-3xl shadow-sm dark:from-amber-500/80 dark:via-orange-500/80 dark:to-rose-500/80">
+            🚀
+          </div>
+          <div>
+            <span class="font-mono-code inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              {t.hero.location}
+            </span>
+          </div>
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight sm:text-4xl">
+          {t.hero.greeting}
+        </h1>
+        <p class="mt-2 text-sm font-semibold text-amber-600 sm:text-base dark:text-amber-400">
+          {t.hero.role}
+        </p>
+        <p class="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
+          {t.hero.bio}
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href={`mailto:${profile.email}`}
+          class="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>{t.hero.ctaContact}</span>
+        </a>
+
+        <button
+          id="copy-email-btn"
+          type="button"
+          data-email={profile.email}
+          data-label-default={t.hero.ctaCopyEmail}
+          data-label-copied={t.hero.emailCopied}
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:hover:bg-zinc-800"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          <span id="copy-email-text">{t.hero.ctaCopyEmail}</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Status & Live Clock Card -->
+    <section class="bento-card flex flex-col justify-between p-6 md:col-span-1 lg:col-span-2">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+            {t.status.label}
+          </p>
+          <h2 class="mt-2 text-lg font-bold leading-snug">
+            {t.status.headline}
+          </h2>
+        </div>
+        <div class="rounded-2xl bg-emerald-500/10 px-3 py-2 text-right">
+          <p class="font-mono-code text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            {t.status.localTimeLabel}
+          </p>
+          <p id="wib-clock" class="font-mono-code text-sm font-bold text-emerald-700 dark:text-emerald-300">
+            --:--:--
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-4 rounded-xl bg-zinc-100/80 px-3.5 py-2.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+        ✨ {t.status.currentlyBuilding}
+      </p>
+    </section>
+
+    <!-- 3. Tech Stack Card -->
+    <section class="bento-card flex flex-col justify-between p-6 md:col-span-2 lg:col-span-2">
+      <div>
+        <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+          {t.stack.label}
+        </p>
+        <h2 class="mt-1.5 text-lg font-bold">{t.stack.title}</h2>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        {
+          techStack.map((item) => (
+            <span
+              class={`inline-flex items-center rounded-xl border px-3 py-1.5 text-xs font-semibold transition-transform hover:scale-105 ${item.color}`}
+            >
+              {item.name}
+            </span>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 4. Experience / Journey Card -->
+    <section class="bento-card flex flex-col justify-between p-6 md:col-span-1 lg:col-span-2">
+      <div>
+        <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+          {t.experience.label}
+        </p>
+        <h2 class="mt-1.5 text-lg font-bold">{t.experience.title}</h2>
+      </div>
+
+      <ul class="mt-4 space-y-3">
+        {
+          experiences.map((exp) => (
+            <li class="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/50">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold">
+                  {exp.role[lang]}
+                </p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                  {exp.company}
+                </p>
+              </div>
+              <span
+                class={`font-mono-code shrink-0 rounded-lg px-2 py-1 text-[11px] font-medium ${
+                  exp.highlight
+                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                }`}
+              >
+                {exp.period}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 5. Fun / Beyond Code Card -->
+    <section class="bento-card relative overflow-hidden bg-gradient-to-br from-amber-50 via-white to-rose-50 p-6 md:col-span-2 lg:col-span-2 dark:from-zinc-900 dark:via-zinc-900 dark:to-amber-950/20">
+      <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+        {t.fun.label}
+      </p>
+      <h2 class="mt-1.5 text-lg font-bold">{t.fun.title}</h2>
+
+      <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {
+          t.fun.items.map((item) => (
+            <div class="rounded-xl border border-zinc-200/70 bg-white/80 p-3 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-200">
+              <div class="mb-1.5 text-xl">{item.emoji}</div>
+              <p class="leading-snug">{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 6. Featured Projects Section -->
+    <div class="mt-2 flex items-end justify-between px-1 md:col-span-3 lg:col-span-4">
+      <div>
+        <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+          {t.projects.label}
+        </p>
+        <h2 class="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
+          {t.projects.title}
+        </h2>
+      </div>
+    </div>
+
+    {
+      projects.map((project, idx) => (
+        <article
+          class={`bento-card flex flex-col justify-between p-5 ${
+            idx === 0 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-1'
+          }`}
+        >
+          <div>
+            <div
+              class={`mb-4 flex h-28 items-center justify-between rounded-2xl bg-gradient-to-br ${project.accent} p-5`}
+            >
+              <span class="text-4xl">{project.emoji}</span>
+              <div class="flex flex-wrap justify-end gap-1.5">
+                {project.tags.map((tag) => (
+                  <span class="font-mono-code rounded-lg bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-zinc-800 backdrop-blur-xs dark:bg-zinc-900/75 dark:text-zinc-200">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <h3 class="text-lg font-bold tracking-tight">{project.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+              {project.description[lang]}
+            </p>
+          </div>
+
+          <div class="mt-5 flex items-center gap-3 pt-2">
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+            >
+              <span>{t.projects.viewLive}</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7M7 7h10v10"></path>
+              </svg>
+            </a>
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <span>{t.projects.viewCode}</span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+
+    <!-- 7. Socials Card -->
+    <section class="bento-card p-6 md:col-span-3 lg:col-span-4">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-mono-code text-xs font-medium uppercase tracking-wider text-zinc-400">
+            {t.socials.label}
+          </p>
+          <h2 class="mt-1 text-lg font-bold">{t.socials.title}</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {
+          socials.map((social) => (
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`group flex items-center justify-between rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 transition hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900/60 ${social.color}`}
+            >
+              <div>
+                <p class="text-sm font-bold">{social.name}</p>
+                <p class="font-mono-code text-xs text-zinc-500 dark:text-zinc-400">
+                  {social.handle}
+                </p>
+              </div>
+              <svg
+                class="h-4 w-4 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-800 dark:group-hover:text-zinc-100"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M7 17 17 7M7 7h10v10"></path>
+              </svg>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 flex flex-col items-center justify-between gap-2 px-2 text-xs text-zinc-500 sm:flex-row dark:text-zinc-400">
+    <p>© {year} {profile.name}. {t.footer.rights}</p>
+    <p>{t.footer.builtWith}</p>
+  </footer>
+</div>
+
+<script>
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-toggle');
+  themeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  // Live WIB (Asia/Jakarta) clock
+  const clockEl = document.getElementById('wib-clock');
+  function updateClock() {
+    if (!clockEl) return;
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }) + ' WIB';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Copy email button
+  const copyBtn = document.getElementById('copy-email-btn');
+  const copyText = document.getElementById('copy-email-text');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.getAttribute('data-email');
+    const defaultLabel = copyBtn.getAttribute('data-label-default') ?? 'Copy Email';
+    const copiedLabel = copyBtn.getAttribute('data-label-copied') ?? 'Copied!';
+    if (!email || !copyText) return;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      copyText.textContent = copiedLabel;
+      setTimeout(() => {
+        copyText.textContent = defaultLabel;
+      }, 2000);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+</script>

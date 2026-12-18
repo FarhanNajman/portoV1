@@ -1,0 +1,128 @@
+---
+import { translations, type Lang } from '../i18n/translations';
+import { farhanProfile } from '../data/farhan';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translations[lang];
+
+const navItems = [
+  { href: '#home', label: t.nav.home },
+  { href: '#about', label: t.nav.about },
+  { href: '#skills', label: t.nav.skills },
+  { href: '#projects', label: t.nav.projects },
+  { href: '#education', label: t.nav.education },
+  { href: '#contact', label: t.nav.contact },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-ivory)]/90 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+    <!-- Monogram / Brand -->
+    <a href="#home" class="group inline-flex items-center gap-2.5">
+      <span class="font-editorial flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-lg font-semibold tracking-tight text-[var(--accent-jade)] transition group-hover:border-[var(--accent-jade)]">
+        {farhanProfile.monogram}
+      </span>
+      <span class="hidden text-sm font-semibold tracking-tight text-[var(--text-ink)] sm:inline">
+        {farhanProfile.name}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary Navigation" class="hidden items-center gap-7 md:flex">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-[var(--text-muted)] transition hover:text-[var(--accent-jade)]"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Actions: Lang + Theme + Mobile Toggle -->
+    <div class="flex items-center gap-2">
+      <a
+        href={t.nav.switchLangHref}
+        class="font-mono-code rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--accent-jade)] hover:text-[var(--accent-jade)]"
+      >
+        {t.nav.switchLangLabel}
+      </a>
+
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        aria-label={t.nav.toggleTheme}
+        title={t.nav.toggleTheme}
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] transition hover:border-[var(--accent-jade)] hover:text-[var(--accent-jade)]"
+      >
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-ink)] md:hidden"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile Navigation"
+    class="hidden border-t border-[var(--border-hairline)] bg-[var(--bg-ivory)] px-5 py-4 md:hidden"
+  >
+    <div class="flex flex-col space-y-3">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="mobile-nav-link text-sm font-medium text-[var(--text-muted)] transition hover:text-[var(--accent-jade)]"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<script>
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  themeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('fn_theme', isDark ? 'dark' : 'light');
+  });
+
+  const mobileBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  mobileBtn?.addEventListener('click', () => {
+    const isHidden = mobileMenu?.classList.toggle('hidden');
+    mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileMenu?.classList.add('hidden');
+      mobileBtn?.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>

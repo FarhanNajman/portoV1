@@ -1,0 +1,115 @@
+---
+import type { ProjectItem } from '../data/farhan';
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+---
+
+{
+  project.image ? (
+    <button
+      type="button"
+      data-full-image={project.image}
+      data-full-title={project.title}
+      class="open-full-image-btn group/img relative block h-52 w-full cursor-zoom-in overflow-hidden bg-zinc-950 text-left"
+      aria-label={`Lihat gambar penuh ${project.title}`}
+    >
+      <img
+        src={project.image}
+        alt={project.title}
+        class="h-full w-full object-cover object-top transition duration-300 group-hover/img:scale-[1.03]"
+        loading="lazy"
+      />
+      <span class="font-mono-code pointer-events-none absolute right-3 bottom-3 rounded-lg border border-white/20 bg-zinc-950/80 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-xs transition group-hover/img:opacity-100">
+        ⤢ Full Image
+      </span>
+    </button>
+  ) : project.thumbnailType === 'barantau' ? (
+    <div class="relative flex h-52 w-full flex-col justify-between overflow-hidden bg-[#F3EEE3] p-6 text-[#111111]">
+      <div class="flex items-center justify-between">
+        <span class="font-mono-code rounded-full border border-[#111111]/15 bg-white/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#111111]">
+          Marketplace
+        </span>
+        <div class="flex items-center gap-1.5">
+          <span class="h-3 w-3 rounded-full bg-[#111111]"></span>
+          <span class="h-3 w-3 rounded-full bg-[#D9541E]"></span>
+        </div>
+      </div>
+
+      <div>
+        <p class="font-editorial text-3xl font-semibold tracking-tight text-[#111111]">
+          BARANTAU
+        </p>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="h-1.5 w-10 rounded-full bg-[#D9541E]"></span>
+          <span class="font-mono-code text-[11px] font-medium text-[#111111]/70">
+            Secondhand Commerce
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : project.thumbnailType === 'hmjbi' ? (
+    <div class="relative flex h-52 w-full flex-col justify-between overflow-hidden bg-zinc-950 p-6 text-white">
+      <div class="scanlines-subtle pointer-events-none absolute inset-0"></div>
+      <div class="relative flex items-center justify-between">
+        <span class="font-mono-code rounded-full border border-white/25 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-200">
+          Sistem Informasi
+        </span>
+        <span class="font-mono-code text-[11px] text-zinc-400">HMJBI</span>
+      </div>
+      <div class="relative space-y-2 rounded-xl border border-white/15 bg-white/5 p-3.5">
+        <div class="flex items-center justify-between">
+          <div class="h-2 w-20 rounded bg-white/75"></div>
+          <div class="h-2 w-8 rounded bg-cyan-400/60"></div>
+        </div>
+        <div class="h-2 w-32 rounded bg-white/30"></div>
+        <div class="h-2 w-24 rounded bg-rose-400/40"></div>
+      </div>
+    </div>
+  ) : project.thumbnailType === 'himatekinfo' ? (
+    <div class="relative flex h-52 w-full flex-col justify-between overflow-hidden bg-zinc-200 p-6 text-zinc-950">
+      <div class="flex items-center justify-between">
+        <span class="font-mono-code rounded-full border border-zinc-900/20 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+          PBL • Semester 3
+        </span>
+        <span class="font-mono-code text-[11px] text-zinc-600">HIMA Tekinfo</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="h-14 rounded-lg border border-zinc-900/15 bg-white/85 p-2">
+          <div class="h-1.5 w-8 rounded bg-zinc-900/80"></div>
+        </div>
+        <div class="h-14 rounded-lg border border-zinc-900/15 bg-white/85 p-2">
+          <div class="h-1.5 w-10 rounded bg-zinc-900/40"></div>
+        </div>
+        <div class="h-14 rounded-lg border border-zinc-900/15 bg-white/85 p-2">
+          <div class="h-1.5 w-6 rounded bg-zinc-900/60"></div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="relative flex h-52 w-full flex-col justify-between overflow-hidden bg-zinc-900 p-6 text-white">
+      <div class="scanlines-subtle pointer-events-none absolute inset-0"></div>
+      <div class="relative flex items-center justify-between">
+        <span class="font-mono-code rounded-full border border-white/20 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
+          Laravel Framework
+        </span>
+        <span class="font-mono-code text-[11px] text-zinc-400">Booking UI</span>
+      </div>
+      <div class="relative rounded-xl border border-white/15 bg-white/5 p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="font-editorial text-lg text-white">Hotel Reservation</span>
+          <span class="rounded border border-white/25 bg-white/10 px-2 py-0.5 font-mono-code text-[10px] text-white">
+            Check-in
+          </span>
+        </div>
+        <div class="mt-2.5 flex gap-2">
+          <div class="h-2 w-16 rounded bg-white/30"></div>
+          <div class="h-2 w-12 rounded bg-white/15"></div>
+        </div>
+      </div>
+    </div>
+  )
+}

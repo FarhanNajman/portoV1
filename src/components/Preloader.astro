@@ -1,0 +1,99 @@
+---
+---
+
+<div
+  id="tv-preloader"
+  aria-hidden="true"
+  class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#050505]"
+>
+  <div
+    id="tv-zoom-wrap"
+    class="relative flex w-full max-w-2xl items-center justify-center px-4"
+    style="transform-origin: 42% 48%; will-change: transform, opacity;"
+  >
+    <img
+      src="/images/preloader-tv.gif"
+      alt=""
+      class="h-auto w-full select-none object-contain"
+      draggable="false"
+    />
+  </div>
+</div>
+
+<style>
+  @keyframes tvZoomIntoScreen {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    70% {
+      transform: scale(4.2);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(6.5);
+      opacity: 0;
+    }
+  }
+
+  .tv-zoom-active {
+    animation: tvZoomIntoScreen 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .tv-fade-out {
+    transition: opacity 0.55s ease-out;
+    opacity: 0;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const preloader = document.getElementById('tv-preloader');
+    const zoomWrap = document.getElementById('tv-zoom-wrap');
+    if (!preloader || !zoomWrap) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let finished = false;
+
+    function triggerZoomReveal() {
+      if (finished) return;
+      finished = true;
+
+      preloader.style.pointerEvents = 'none';
+
+      if (prefersReducedMotion) {
+        preloader.classList.add('tv-fade-out');
+        setTimeout(() => preloader.remove(), 580);
+        return;
+      }
+
+      // Fade backdrop while zooming straight into the center of the CRT TV screen
+      preloader.style.transition = 'background-color 0.55s ease-out';
+      preloader.style.backgroundColor = 'transparent';
+      zoomWrap.classList.add('tv-zoom-active');
+
+      setTimeout(() => {
+        preloader.remove();
+      }, 720);
+    }
+
+    const waitForLoad = new Promise((resolve) => {
+      if (document.readyState === 'complete') {
+        resolve();
+      } else {
+        window.addEventListener('load', resolve, { once: true });
+      }
+    });
+
+    const threeSeconds = new Promise((resolve) => setTimeout(resolve, 3000));
+
+    Promise.all([waitForLoad, threeSeconds]).then(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(triggerZoomReveal);
+      });
+    });
+
+    // Safety fallback if load event is delayed
+    setTimeout(triggerZoomReveal, 4500);
+  })();
+</script>

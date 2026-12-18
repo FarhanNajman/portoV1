@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PortfolioMain from '../../components/PortfolioMain.astro';
+import { translations } from '../../i18n/translations';
+
+const lang = 'en';
+const t = translations[lang];
+---
+
+<Layout title={t.meta.title} description={t.meta.description} lang={lang}>
+  <PortfolioMain lang={lang} />
+</Layout>

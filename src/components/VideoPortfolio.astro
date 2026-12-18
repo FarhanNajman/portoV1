@@ -1,0 +1,983 @@
+---
+import { translations, type Lang } from '../i18n/translations';
+import {
+  awards,
+  certificates,
+  educationList,
+  experienceList,
+  galleryPolaroids,
+  initialComments,
+  portfolioProjects,
+  profile,
+  socials,
+} from '../data/portfolio';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translations[lang];
+const year = new Date().getFullYear();
+---
+
+<!-- Floating Pill Navbar with Cute Ghost Mascot -->
+<nav
+  id="floating-nav"
+  aria-label="Primary Navigation"
+  class="fixed top-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-slate-900/75 px-2 py-1.5 shadow-2xl backdrop-blur-md transition-colors duration-300"
+>
+  <!-- Cute Ghost Mascot that glides over the active tab -->
+  <div
+    id="nav-ghost"
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-6 left-0 z-10 transition-all duration-300 ease-out"
+    style="transform: translateX(0px);"
+  >
+    <div class="ghost-bob flex flex-col items-center">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <path
+          d="M18 4C10.82 4 5 9.82 5 17v12.5c0 .9 1.05 1.38 1.73.8l2.77-2.36a1.5 1.5 0 0 1 1.98.02l2.52 2.24a1.5 1.5 0 0 0 2 0l2.52-2.24a1.5 1.5 0 0 1 1.98-.02l2.77 2.36c.68.58 1.73.1 1.73-.8V17C31 9.82 25.18 4 18 4Z"
+          fill="#ffffff"
+        />
+        <circle cx="13.5" cy="15.5" r="2" fill="#0f172a" />
+        <circle cx="22.5" cy="15.5" r="2" fill="#0f172a" />
+        <ellipse cx="18" cy="19.5" rx="1.6" ry="1.1" fill="#94a3b8" opacity="0.6" />
+      </svg>
+    </div>
+  </div>
+
+  <a href="#home" data-nav="home" class="nav-pill active rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-all sm:text-sm">
+    {t.nav.home}
+  </a>
+  <a href="#about" data-nav="about" class="nav-pill rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:text-white sm:text-sm">
+    {t.nav.about}
+  </a>
+  <a href="#portfolio" data-nav="portfolio" class="nav-pill rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:text-white sm:text-sm">
+    {t.nav.portfolio}
+  </a>
+  <a href="#contact" data-nav="contact" class="nav-pill rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:text-white sm:text-sm">
+    {t.nav.contact}
+  </a>
+
+  <span class="mx-1 h-4 w-px bg-white/15"></span>
+  <a
+    href={t.nav.switchLangHref}
+    class="font-mono-code rounded-full px-2.5 py-1 text-[11px] font-bold text-amber-300 transition hover:bg-white/10"
+    title="Switch Language"
+  >
+    {t.nav.switchLangLabel}
+  </a>
+</nav>
+
+<!-- 1. HERO SECTION (Mountain Scenic + WELCOME TO MY PORTFOLIO) -->
+<section
+  id="home"
+  data-section="home"
+  class="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#060911]"
+>
+  <!-- Scenic Mountain & Forest SVG Backdrop -->
+  <svg
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#050b16" />
+        <stop offset="45%" stop-color="#0d2238" />
+        <stop offset="78%" stop-color="#2c536e" />
+        <stop offset="100%" stop-color="#090d16" />
+      </linearGradient>
+      <radialGradient id="horizonGlow" cx="50%" cy="54%" r="42%">
+        <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.65" />
+        <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#060911" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#skyGrad)" />
+    <rect width="1440" height="900" fill="url(#horizonGlow)" />
+
+    <!-- Far snowy mountain peak -->
+    <polygon points="180,720 620,280 760,340 960,250 1320,720" fill="#1e3448" opacity="0.85" />
+    <polygon points="620,280 695,385 620,365 545,420" fill="#94a3b8" opacity="0.32" />
+    <polygon points="960,250 1070,410 960,375 865,435" fill="#cbd5e1" opacity="0.35" />
+
+    <!-- Mid dark mountain ridge -->
+    <polygon points="-40,860 360,440 720,580 1120,410 1480,860" fill="#0f1d2e" />
+
+    <!-- Foreground dark forest / cliff framing -->
+    <path d="M0,900 L0,260 Q140,360 240,620 L340,900 Z" fill="#05080f" />
+    <path d="M1440,900 L1440,240 Q1290,370 1180,630 L1080,900 Z" fill="#05080f" />
+    <rect x="0" y="760" width="1440" height="140" fill="#070a12" />
+
+    <!-- Subtle traveler silhouette facing the mountain -->
+    <g transform="translate(720, 620)" opacity="0.9">
+      <circle cx="0" cy="-48" r="14" fill="#070b14" />
+      <path d="M-22,-28 Q0,-34 22,-28 L26,38 L-26,38 Z" fill="#0b1322" />
+      <rect x="-15" y="38" width="12" height="58" rx="4" fill="#05080f" />
+      <rect x="3" y="38" width="12" height="58" rx="4" fill="#05080f" />
+    </g>
+  </svg>
+
+  <!-- Gradient fade into About Me -->
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#070a12] to-transparent"></div>
+
+  <!-- Hero Title -->
+  <div class="relative z-10 px-6 text-center">
+    <h1 class="text-4xl font-black tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.65)] sm:text-6xl md:text-7xl lg:text-8xl">
+      <span class="block">{t.hero.welcomeTop}</span>
+      <span class="mt-1 block bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
+        {t.hero.welcomeBottom}
+      </span>
+    </h1>
+    <a
+      href="#about"
+      class="mt-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+    >
+      <span>Scroll Down</span>
+      <svg class="h-4 w-4 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7" />
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- 2. ABOUT ME + EDUCATION/EXPERIENCE + 3D FOLDERS (Dark Topographic Section) -->
+<section id="about" data-section="about" class="topo-dark relative py-24 text-slate-100">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <!-- About Me Heading -->
+    <h2 class="reveal-up text-center text-3xl font-extrabold tracking-tight sm:text-5xl">
+      {t.about.title}
+    </h2>
+
+    <!-- 3-Column Bio + Spider-Man Mask Hover Portrait -->
+    <div class="mt-14 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      <!-- Left: Hi, I'm Pahan + View CV -->
+      <div class="reveal-up text-center lg:col-span-4 lg:text-left">
+        <p class="text-2xl font-bold text-blue-400 sm:text-3xl">{t.about.hi}</p>
+        <h3 class="mt-1 text-4xl font-black tracking-tight text-white sm:text-5xl">
+          {t.about.name}
+        </h3>
+        <button
+          id="open-cv-btn"
+          type="button"
+          class="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+          </svg>
+          <span>{t.about.viewCv}</span>
+        </button>
+      </div>
+
+      <!-- Center: Portrait with Spider-Man Mask Sweep on Hover -->
+      <div class="reveal-up flex flex-col items-center lg:col-span-4">
+        <div
+          id="portrait-card"
+          class="group relative h-80 w-64 cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-slate-800/80 to-slate-900/95 shadow-2xl"
+        >
+          <!-- Normal Developer Portrait Illustration -->
+          <div class="absolute inset-0 flex flex-col items-center justify-end pt-6">
+            <svg viewBox="0 0 220 270" class="h-full w-full">
+              <!-- Suit / Blazer -->
+              <path d="M30,270 L45,195 Q110,170 175,195 L190,270 Z" fill="#1e3a8a" />
+              <path d="M85,190 L110,245 L135,190 Z" fill="#f8fafc" />
+              <path d="M104,200 L116,200 L113,255 L107,255 Z" fill="#0f172a" />
+              <!-- Neck & Head -->
+              <rect x="95" y="155" width="30" height="32" rx="10" fill="#f1c27d" />
+              <ellipse cx="110" cy="118" rx="42" ry="48" fill="#f1c27d" />
+              <!-- Hair -->
+              <path d="M68,108 Q70,58 110,56 Q150,58 152,108 Q135,82 110,85 Q85,82 68,108 Z" fill="#18181b" />
+              <!-- Glasses & Smile -->
+              <rect x="78" y="106" width="26" height="18" rx="5" fill="none" stroke="#18181b" stroke-width="3" />
+              <rect x="116" y="106" width="26" height="18" rx="5" fill="none" stroke="#18181b" stroke-width="3" />
+              <line x1="104" y1="115" x2="116" y2="115" stroke="#18181b" stroke-width="2.5" />
+              <circle cx="91" cy="115" r="2.5" fill="#18181b" />
+              <circle cx="129" cy="115" r="2.5" fill="#18181b" />
+              <path d="M99,140 Q110,148 121,140" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- Spider-Man Suit Overlay (radial clip-path reveal on hover) -->
+          <div
+            class="pointer-events-none absolute inset-0 flex flex-col items-center justify-end bg-gradient-to-b from-red-950/70 to-slate-950/90 pt-6 transition-[clip-path] duration-700 ease-out [clip-path:circle(0%_at_50%_45%)] group-hover:[clip-path:circle(85%_at_50%_45%)]"
+          >
+            <svg viewBox="0 0 220 270" class="h-full w-full">
+              <!-- Spidey Suit -->
+              <path d="M30,270 L45,195 Q110,170 175,195 L190,270 Z" fill="#dc2626" />
+              <path d="M30,270 L55,205 L75,270 Z" fill="#1d4ed8" />
+              <path d="M190,270 L165,205 L145,270 Z" fill="#1d4ed8" />
+              <!-- Spider Emblem -->
+              <ellipse cx="110" cy="232" rx="8" ry="12" fill="#09090b" />
+              <path d="M102,226 L88,215 M102,232 L85,232 M102,238 L88,248 M118,226 L132,215 M118,232 L135,232 M118,238 L132,248" stroke="#09090b" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Masked Head -->
+              <ellipse cx="110" cy="118" rx="43" ry="49" fill="#dc2626" />
+              <!-- Web lines -->
+              <g stroke="#18181b" stroke-width="1.2" opacity="0.55">
+                <line x1="110" y1="69" x2="110" y2="167" />
+                <line x1="67" y1="118" x2="153" y2="118" />
+                <line x1="78" y1="84" x2="142" y2="152" />
+                <line x1="142" y1="84" x2="78" y2="152" />
+                <ellipse cx="110" cy="118" rx="22" ry="26" fill="none" />
+                <ellipse cx="110" cy="118" rx="34" ry="39" fill="none" />
+              </g>
+              <!-- White Spidey Eyes -->
+              <path d="M77,108 Q92,98 103,115 Q89,124 77,108 Z" fill="#ffffff" stroke="#09090b" stroke-width="3" />
+              <path d="M143,108 Q128,98 117,115 Q131,124 143,108 Z" fill="#ffffff" stroke="#09090b" stroke-width="3" />
+            </svg>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-slate-400">{t.about.hoverHint}</p>
+      </div>
+
+      <!-- Right: Bio + View Projects -->
+      <div class="reveal-up text-center lg:col-span-4 lg:text-left">
+        <p class="text-sm leading-relaxed text-slate-300 sm:text-base">
+          {t.about.bio}
+        </p>
+        <a
+          href="#portfolio"
+          class="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500"
+        >
+          <span>{t.about.viewProjects}</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Education & Experience Timelines -->
+    <div class="mt-24 grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <!-- Education -->
+      <div class="reveal-up">
+        <h3 class="mb-8 text-2xl font-extrabold tracking-tight text-white">{t.timeline.education}</h3>
+        <div class="relative space-y-6 border-l border-slate-800 pl-7">
+          {
+            educationList.map((item) => (
+              <div class="relative rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xs transition hover:border-blue-500/40">
+                <span class="font-mono-code absolute -left-10 top-5 flex h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300">
+                  {item.num}
+                </span>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-lg">
+                      {item.icon}
+                    </span>
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">{item.org}</p>
+                      <h4 class="text-base font-bold text-white">{item.title[lang]}</h4>
+                      <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <span>{item.sub}</span>
+                        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                          {item.badge}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="font-mono-code shrink-0 text-xs text-slate-400">{item.period}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="reveal-up">
+        <h3 class="mb-8 text-2xl font-extrabold tracking-tight text-white">{t.timeline.experience}</h3>
+        <div class="relative space-y-4 border-l border-slate-800 pl-7">
+          {
+            experienceList.map((item) => (
+              <div class="relative rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-xs transition hover:border-blue-500/40">
+                <span class="font-mono-code absolute -left-10 top-5 flex h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300">
+                  {item.num}
+                </span>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-lg">
+                      {item.icon}
+                    </span>
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">{item.org}</p>
+                      <h4 class="text-base font-bold text-white">{item.title[lang]}</h4>
+                      <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <span>{item.sub}</span>
+                        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                          {item.badge}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="font-mono-code shrink-0 text-xs text-slate-400">{item.period}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Interactive 3D Folder Cards (6 Projects, 6 Certificates, 5 Awards) -->
+    <div class="reveal-up mt-24 grid grid-cols-1 gap-8 sm:grid-cols-3">
+      <!-- Projects Folder -->
+      <button
+        type="button"
+        data-folder-tab="projects"
+        class="folder-card group relative mt-6 cursor-pointer text-left"
+      >
+        <!-- Folder Back Tab -->
+        <div class="h-5 w-24 rounded-t-xl bg-slate-800 border-t border-x border-white/10"></div>
+        <div class="relative h-44 rounded-b-2xl rounded-tr-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl">
+          <!-- Pop-out Preview Papers -->
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-24 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-24 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-white/50"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-24 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <!-- Folder Front Cover -->
+          <div class="absolute inset-x-0 bottom-0 flex h-28 items-end justify-between rounded-2xl border-t border-white/15 bg-gradient-to-b from-slate-800/95 to-slate-950 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{portfolioProjects.length}</p>
+              <p class="text-xs font-medium text-slate-400">{t.folders.projects}</p>
+            </div>
+            <span class="rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-300">•••</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Certificates Folder -->
+      <button
+        type="button"
+        data-folder-tab="certificates"
+        class="folder-card group relative mt-6 cursor-pointer text-left"
+      >
+        <div class="h-5 w-24 rounded-t-xl bg-slate-800 border-t border-x border-white/10"></div>
+        <div class="relative h-44 rounded-b-2xl rounded-tr-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl">
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-24 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/50"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-24 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-white/50"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-24 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/50"></div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex h-28 items-end justify-between rounded-2xl border-t border-white/15 bg-gradient-to-b from-slate-800/95 to-slate-950 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{certificates.length}</p>
+              <p class="text-xs font-medium text-slate-400">{t.folders.certificates}</p>
+            </div>
+            <span class="rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-300">•••</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Awards Folder -->
+      <button
+        type="button"
+        data-folder-tab="awards"
+        class="folder-card group relative mt-6 cursor-pointer text-left"
+      >
+        <div class="h-5 w-24 rounded-t-xl bg-slate-800 border-t border-x border-white/10"></div>
+        <div class="relative h-44 rounded-b-2xl rounded-tr-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl">
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-24 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/50"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-24 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-white/50"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-24 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-700 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/50"></div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex h-28 items-end justify-between rounded-2xl border-t border-white/15 bg-gradient-to-b from-slate-800/95 to-slate-950 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{awards.length}</p>
+              <p class="text-xs font-medium text-slate-400">{t.folders.awards}</p>
+            </div>
+            <span class="rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-300">•••</span>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. GIANT PORTFOLIO TRANSITION & LIGHT TOPOGRAPHIC SECTION -->
+<section id="portfolio" data-section="portfolio" class="topo-light relative overflow-hidden pt-16 pb-24 text-slate-900">
+  <!-- Giant PORTFOLIO Banner -->
+  <div class="mx-auto max-w-6xl px-5 text-center sm:px-8">
+    <h2 class="reveal-up select-none text-5xl font-black tracking-tighter text-slate-900 sm:text-7xl md:text-8xl lg:text-9xl">
+      {t.portfolio.banner}
+    </h2>
+
+    <!-- 3-Tab Switcher Pill -->
+    <div class="mt-8 inline-flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <button
+        type="button"
+        data-portfolio-tab="projects"
+        class="portfolio-tab-btn cursor-pointer rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white transition sm:text-sm"
+      >
+        {t.portfolio.tabs.projects}
+      </button>
+      <button
+        type="button"
+        data-portfolio-tab="certificates"
+        class="portfolio-tab-btn cursor-pointer rounded-xl px-5 py-2 text-xs font-bold text-slate-600 transition hover:text-slate-900 sm:text-sm"
+      >
+        {t.portfolio.tabs.certificates}
+      </button>
+      <button
+        type="button"
+        data-portfolio-tab="awards"
+        class="portfolio-tab-btn cursor-pointer rounded-xl px-5 py-2 text-xs font-bold text-slate-600 transition hover:text-slate-900 sm:text-sm"
+      >
+        {t.portfolio.tabs.awards}
+      </button>
+    </div>
+  </div>
+
+  <!-- Carousel Container with Left/Right Blue Circular Buttons -->
+  <div class="relative mx-auto mt-10 max-w-6xl px-4 sm:px-8">
+    <button
+      id="carousel-prev"
+      type="button"
+      aria-label="Previous"
+      class="absolute top-1/2 left-1 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-500 sm:left-3"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+
+    <button
+      id="carousel-next"
+      type="button"
+      aria-label="Next"
+      class="absolute top-1/2 right-1 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-500 sm:right-3"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M9 18l6-6-6-6" />
+      </svg>
+    </button>
+
+    <!-- Tab Panel: Projects -->
+    <div id="panel-projects" class="portfolio-panel flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {
+        portfolioProjects.map((project) => (
+          <article class="w-80 shrink-0 snap-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md transition hover:-translate-y-1 hover:shadow-xl sm:w-[340px]">
+            <div class={`flex h-44 items-center justify-center bg-gradient-to-br ${project.gradient} p-6`}>
+              <span class="text-6xl drop-shadow-md">{project.emoji}</span>
+            </div>
+            <div class="p-5">
+              <h3 class="text-lg font-extrabold text-slate-900">{project.title}</h3>
+              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                {project.description[lang]}
+              </p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <span class="font-mono-code rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                data-project-title={project.title}
+                data-project-desc={project.description[lang]}
+                data-project-live={project.liveUrl}
+                data-project-repo={project.repoUrl}
+                class="project-detail-btn mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+              >
+                <span>{t.portfolio.details}</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Tab Panel: Certificates -->
+    <div id="panel-certificates" class="portfolio-panel hidden snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {
+        certificates.map((cert) => (
+          <article class="group relative w-80 shrink-0 snap-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl sm:w-[340px]">
+            <div class={`mb-4 flex h-36 flex-col justify-between rounded-xl bg-gradient-to-br ${cert.accent} p-4 text-white`}>
+              <span class="font-mono-code text-[11px] font-semibold uppercase tracking-wider opacity-90">
+                Certificate • {cert.year}
+              </span>
+              <p class="text-base font-extrabold leading-snug">{cert.title}</p>
+            </div>
+            <p class="text-xs font-semibold text-slate-500">{cert.issuer}</p>
+            <a
+              href={cert.url}
+              class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+            >
+              <span>{t.portfolio.viewCert}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Tab Panel: Awards -->
+    <div id="panel-awards" class="portfolio-panel hidden snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {
+        awards.map((award) => (
+          <article class="w-80 shrink-0 snap-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl sm:w-[340px]">
+            <div class={`mb-4 flex h-36 flex-col justify-between rounded-xl bg-gradient-to-br ${award.accent} p-4 text-white`}>
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold">{award.rank}</span>
+                <span class="text-2xl">🏆</span>
+              </div>
+              <p class="text-base font-extrabold leading-snug">{award.title}</p>
+            </div>
+            <p class="text-xs font-semibold text-slate-600">{award.event}</p>
+            <p class="font-mono-code mt-1 text-[11px] text-slate-400">{award.year}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Scattered Polaroid Photo Collage Strip (00:34 - 00:35) -->
+  <div class="mx-auto mt-20 max-w-6xl px-5 sm:px-8">
+    <p class="font-mono-code mb-8 text-center text-xs font-semibold uppercase tracking-widest text-slate-400">
+      {t.portfolio.galleryTitle}
+    </p>
+    <div class="reveal-up flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+      {
+        galleryPolaroids.map((item) => (
+          <div
+            class={`w-40 cursor-pointer rounded-2xl border border-slate-200 bg-white p-2.5 shadow-lg transition duration-300 hover:z-10 hover:scale-110 hover:rotate-0 sm:w-44 ${item.rotate}`}
+          >
+            <div class={`flex h-36 items-center justify-center rounded-xl bg-gradient-to-br ${item.bg} text-5xl`}>
+              {item.emoji}
+            </div>
+            <p class="mt-2.5 text-center text-xs font-bold text-slate-700">{item.title}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 4. CONTACT & COMMENTS SECTION (Light Topographic Section) -->
+<section id="contact" data-section="contact" class="topo-light border-t border-slate-200/70 py-20 text-slate-900">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Left Column: Hubungi + Find Me -->
+      <div class="space-y-6 lg:col-span-5">
+        <!-- Hubungi Card -->
+        <div class="reveal-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 class="text-2xl font-extrabold text-slate-900">{t.contact.hubungiTitle}</h3>
+          <p class="mt-1 text-xs text-slate-500 sm:text-sm">{t.contact.hubungiSub}</p>
+
+          <form id="contact-form" class="mt-5 space-y-3.5">
+            <input
+              type="text"
+              required
+              placeholder={t.contact.namePlaceholder}
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+            />
+            <input
+              type="email"
+              required
+              placeholder={t.contact.emailPlaceholder}
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+            />
+            <textarea
+              rows="3"
+              required
+              placeholder={t.contact.msgPlaceholder}
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+            ></textarea>
+            <button
+              type="submit"
+              data-sent-msg={t.contact.msgSent}
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-500"
+            >
+              <span>{t.contact.sendMsg}</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </button>
+            <p id="contact-status" class="hidden text-center text-xs font-semibold text-emerald-600"></p>
+          </form>
+        </div>
+
+        <!-- Find Me Card -->
+        <div class="reveal-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 class="text-xl font-extrabold text-slate-900">{t.contact.findMe}</h3>
+          <div class="mt-4 space-y-2.5">
+            {
+              socials.map((s) => (
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-blue-300 hover:bg-blue-50/40"
+                >
+                  <div class="flex items-center gap-3">
+                    <span class={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-black text-white ${s.bg}`}>
+                      {s.badge}
+                    </span>
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">{s.name}</p>
+                      <p class="font-mono-code text-xs text-slate-500">{s.handle}</p>
+                    </div>
+                  </div>
+                  <svg class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Tulis Komentar + Komentar List -->
+      <div class="space-y-6 lg:col-span-7">
+        <!-- Write Comment Card -->
+        <div class="reveal-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-blue-600">💬</span>
+            <h3 class="text-lg font-extrabold text-slate-900">{t.contact.writeComment}</h3>
+          </div>
+
+          <form id="comment-form" class="mt-4 space-y-3.5">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">{t.contact.commentNameLabel}</label>
+              <input
+                id="comment-name"
+                type="text"
+                required
+                placeholder={t.contact.commentNamePlaceholder}
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">{t.contact.commentLabel}</label>
+              <textarea
+                id="comment-text"
+                rows="3"
+                required
+                placeholder={t.contact.commentPlaceholder}
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+              ></textarea>
+            </div>
+            <button
+              type="submit"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-500"
+            >
+              <span>{t.contact.sendComment}</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Comments Feed Card -->
+        <div class="reveal-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="mb-4 flex items-center gap-2">
+            <span class="text-blue-600">🗨️</span>
+            <h3 class="text-lg font-extrabold text-slate-900">
+              {t.contact.commentsTitle} (<span id="comment-count">{initialComments.length}</span>)
+            </h3>
+          </div>
+
+          <div id="comments-list" class="max-h-80 space-y-3 overflow-y-auto pr-1">
+            {
+              initialComments.map((c) => (
+                <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
+                  <div class="flex items-start gap-3">
+                    <div class={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white uppercase ${c.avatarBg}`}>
+                      {c.name.slice(0, 1)}
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">{c.name}</p>
+                      <p class="mt-0.5 text-xs text-slate-600">{c.text}</p>
+                    </div>
+                  </div>
+                  <span class="font-mono-code shrink-0 text-[11px] text-slate-400">{c.date}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 border-t border-slate-200 pt-8 text-center text-xs text-slate-500">
+      © {year} {profile.name}™. {t.footer.rights}
+    </footer>
+  </div>
+</section>
+
+<!-- Project Details Modal -->
+<div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <h3 id="modal-title" class="text-xl font-extrabold"></h3>
+      <button id="modal-close" type="button" class="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+    </div>
+    <p id="modal-desc" class="mt-3 text-sm leading-relaxed text-slate-600"></p>
+    <div class="mt-6 flex items-center gap-3">
+      <a id="modal-live" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">
+        Live Demo
+      </a>
+      <a id="modal-repo" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
+        GitHub
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- CV Preview Modal -->
+<div id="cv-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-900 shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-xl font-extrabold">{profile.name} — Curriculum Vitae</h3>
+        <p class="text-xs text-slate-500">Full-Stack Web Developer & UI/UX Designer</p>
+      </div>
+      <button id="cv-close" type="button" class="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+    </div>
+    <div class="mt-4 space-y-3 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
+      <p><strong>Email:</strong> {profile.email}</p>
+      <p><strong>Focus:</strong> Astro.js, TypeScript, React, Tailwind CSS, UI/UX Prototyping</p>
+      <p><strong>Education:</strong> {educationList[0].org} — {educationList[0].title[lang]}</p>
+      <p><strong>Recent Role:</strong> {experienceList[0].title[lang]} ({experienceList[0].org})</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 1. Floating Navbar Active Pill + Cute Ghost Mascot Glide
+  const navLinks = Array.from(document.querySelectorAll('.nav-pill'));
+  const ghost = document.getElementById('nav-ghost');
+  const floatingNav = document.getElementById('floating-nav');
+
+  function setActiveNav(sectionId) {
+    let activeEl = null;
+    navLinks.forEach((link) => {
+      const target = link.getAttribute('data-nav');
+      if (target === sectionId) {
+        link.classList.add('active', 'bg-blue-600', 'text-white');
+        link.classList.remove('text-slate-300');
+        activeEl = link;
+      } else {
+        link.classList.remove('active', 'bg-blue-600', 'text-white');
+        link.classList.add('text-slate-300');
+      }
+    });
+
+    if (activeEl && ghost && floatingNav) {
+      const linkRect = activeEl.getBoundingClientRect();
+      const navRect = floatingNav.getBoundingClientRect();
+      const centerX = linkRect.left - navRect.left + linkRect.width / 2 - 14;
+      ghost.style.transform = `translateX(${centerX}px)`;
+    }
+  }
+
+  // Initialize ghost position on Home
+  requestAnimationFrame(() => setActiveNav('home'));
+  window.addEventListener('resize', () => {
+    const current = document.querySelector('.nav-pill.active')?.getAttribute('data-nav') || 'home';
+    setActiveNav(current);
+  });
+
+  // ScrollSpy via IntersectionObserver
+  const sections = document.querySelectorAll('section[data-section]');
+  const navObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('data-section');
+          if (id) setActiveNav(id);
+        }
+      });
+    },
+    { threshold: 0.35 }
+  );
+  sections.forEach((s) => navObserver.observe(s));
+
+  // 2. Scroll Reveal
+  const revealEls = document.querySelectorAll('.reveal-up');
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+
+  // 3. Portfolio Tabs & Folder Shortcuts
+  const tabBtns = document.querySelectorAll('.portfolio-tab-btn');
+  const panels = document.querySelectorAll('.portfolio-panel');
+  let activeTab = 'projects';
+
+  function switchPortfolioTab(tabName) {
+    activeTab = tabName;
+    tabBtns.forEach((btn) => {
+      const isMatch = btn.getAttribute('data-portfolio-tab') === tabName;
+      btn.classList.toggle('bg-blue-600', isMatch);
+      btn.classList.toggle('text-white', isMatch);
+      btn.classList.toggle('text-slate-600', !isMatch);
+    });
+    panels.forEach((panel) => {
+      const isMatch = panel.id === `panel-${tabName}`;
+      panel.classList.toggle('hidden', !isMatch);
+      panel.classList.toggle('flex', isMatch);
+    });
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-portfolio-tab');
+      if (tab) switchPortfolioTab(tab);
+    });
+  });
+
+  document.querySelectorAll('[data-folder-tab]').forEach((folder) => {
+    folder.addEventListener('click', () => {
+      const tab = folder.getAttribute('data-folder-tab');
+      if (tab) switchPortfolioTab(tab);
+      document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Carousel Prev / Next buttons
+  document.getElementById('carousel-prev')?.addEventListener('click', () => {
+    const panel = document.getElementById(`panel-${activeTab}`);
+    panel?.scrollBy({ left: -360, behavior: 'smooth' });
+  });
+  document.getElementById('carousel-next')?.addEventListener('click', () => {
+    const panel = document.getElementById(`panel-${activeTab}`);
+    panel?.scrollBy({ left: 360, behavior: 'smooth' });
+  });
+
+  // 4. Project Details & CV Modals
+  const projectModal = document.getElementById('project-modal');
+  document.querySelectorAll('.project-detail-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const title = btn.getAttribute('data-project-title') || '';
+      const desc = btn.getAttribute('data-project-desc') || '';
+      const live = btn.getAttribute('data-project-live') || '#';
+      const repo = btn.getAttribute('data-project-repo') || '#';
+      const mTitle = document.getElementById('modal-title');
+      const mDesc = document.getElementById('modal-desc');
+      const mLive = document.getElementById('modal-live');
+      const mRepo = document.getElementById('modal-repo');
+      if (mTitle) mTitle.textContent = title;
+      if (mDesc) mDesc.textContent = desc;
+      if (mLive) mLive.setAttribute('href', live);
+      if (mRepo) mRepo.setAttribute('href', repo);
+      projectModal?.classList.remove('hidden');
+      projectModal?.classList.add('flex');
+    });
+  });
+  document.getElementById('modal-close')?.addEventListener('click', () => {
+    projectModal?.classList.add('hidden');
+    projectModal?.classList.remove('flex');
+  });
+
+  const cvModal = document.getElementById('cv-modal');
+  document.getElementById('open-cv-btn')?.addEventListener('click', () => {
+    cvModal?.classList.remove('hidden');
+    cvModal?.classList.add('flex');
+  });
+  document.getElementById('cv-close')?.addEventListener('click', () => {
+    cvModal?.classList.add('hidden');
+    cvModal?.classList.remove('flex');
+  });
+
+  // 5. Contact Form Feedback
+  const contactForm = document.getElementById('contact-form');
+  const contactStatus = document.getElementById('contact-status');
+  contactForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = contactForm.querySelector('button[type="submit"]');
+    const msg = btn?.getAttribute('data-sent-msg') || 'Message sent!';
+    if (contactStatus) {
+      contactStatus.textContent = msg;
+      contactStatus.classList.remove('hidden');
+    }
+    contactForm.reset();
+    setTimeout(() => contactStatus?.classList.add('hidden'), 3500);
+  });
+
+  // 6. Live Comments (persisted in localStorage)
+  const commentForm = document.getElementById('comment-form');
+  const commentsList = document.getElementById('comments-list');
+  const commentCount = document.getElementById('comment-count');
+  const STORAGE_KEY = 'pahan_portfolio_comments';
+
+  function appendCommentDom(name, text, date) {
+    if (!commentsList) return;
+    const item = document.createElement('div');
+    item.className = 'flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5';
+    item.innerHTML = `
+      <div class="flex items-start gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white uppercase"></div>
+        <div>
+          <p class="text-sm font-bold text-slate-900"></p>
+          <p class="mt-0.5 text-xs text-slate-600"></p>
+        </div>
+      </div>
+      <span class="font-mono-code shrink-0 text-[11px] text-slate-400"></span>
+    `;
+    item.querySelector('div > div > div').textContent = name.slice(0, 1);
+    const ps = item.querySelectorAll('p');
+    ps[0].textContent = name;
+    ps[1].textContent = text;
+    item.querySelector('span').textContent = date;
+    commentsList.prepend(item);
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    saved.forEach((c) => appendCommentDom(c.name, c.text, c.date));
+    if (commentCount && commentsList) {
+      commentCount.textContent = String(commentsList.children.length);
+    }
+  } catch {}
+
+  commentForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById('comment-name');
+    const textInput = document.getElementById('comment-text');
+    const name = nameInput?.value?.trim();
+    const text = textInput?.value?.trim();
+    if (!name || !text) return;
+
+    const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    appendCommentDom(name, text, date);
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      saved.push({ name, text, date });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    } catch {}
+
+    if (commentCount && commentsList) {
+      commentCount.textContent = String(commentsList.children.length);
+    }
+    commentForm.reset();
+  });
+</script>

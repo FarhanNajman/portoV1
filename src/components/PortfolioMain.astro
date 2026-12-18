@@ -1,0 +1,935 @@
+---
+import ProjectThumbnail from './ProjectThumbnail.astro';
+import { translations, type Lang } from '../i18n/translations';
+import { farhanProfile, projectsList, skillGroups } from '../data/farhan';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translations[lang];
+const year = new Date().getFullYear();
+---
+
+<!-- Floating Pill Navbar with Cute Ghost Mascot (Monochrome + Glitch Accent) -->
+<nav
+  id="floating-nav"
+  aria-label="Primary Navigation"
+  class="fixed top-5 left-1/2 z-40 flex max-w-[95vw] -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-zinc-950/85 px-2 py-1.5 shadow-2xl backdrop-blur-md"
+>
+  <!-- Cute Ghost Mascot that glides over the active tab -->
+  <div
+    id="nav-ghost"
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-6 left-0 z-10 hidden transition-all duration-300 ease-out sm:block"
+    style="transform: translateX(0px);"
+  >
+    <div class="ghost-bob flex flex-col items-center">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <path
+          d="M18 4C10.82 4 5 9.82 5 17v12.5c0 .9 1.05 1.38 1.73.8l2.77-2.36a1.5 1.5 0 0 1 1.98.02l2.52 2.24a1.5 1.5 0 0 0 2 0l2.52-2.24a1.5 1.5 0 0 1 1.98-.02l2.77 2.36c.68.58 1.73.1 1.73-.8V17C31 9.82 25.18 4 18 4Z"
+          fill="#ffffff"
+        />
+        <circle cx="13.5" cy="15.5" r="2" fill="#09090b" />
+        <circle cx="22.5" cy="15.5" r="2" fill="#09090b" />
+        <ellipse cx="18" cy="19.5" rx="1.6" ry="1.1" fill="#71717a" opacity="0.6" />
+      </svg>
+    </div>
+  </div>
+
+  <a href="#home" data-nav="home" class="nav-pill active rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 transition-all sm:px-4 sm:text-sm">
+    {t.nav.home}
+  </a>
+  <a href="#about" data-nav="about" class="nav-pill rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-400 transition-all hover:text-white sm:px-4 sm:text-sm">
+    {t.nav.about}
+  </a>
+  <a href="#skills" data-nav="skills" class="nav-pill rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-400 transition-all hover:text-white sm:px-4 sm:text-sm">
+    {t.nav.skills}
+  </a>
+  <a href="#projects" data-nav="projects" class="nav-pill rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-400 transition-all hover:text-white sm:px-4 sm:text-sm">
+    {t.nav.projects}
+  </a>
+  <a href="#contact" data-nav="contact" class="nav-pill rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-400 transition-all hover:text-white sm:px-4 sm:text-sm">
+    {t.nav.contact}
+  </a>
+
+  <span class="mx-0.5 h-4 w-px bg-white/15"></span>
+  <a
+    href={t.nav.switchLangHref}
+    class="font-mono-code rounded-full px-2.5 py-1 text-[11px] font-bold text-zinc-300 transition hover:bg-white/10 hover:text-white"
+    title="Switch Language"
+  >
+    {t.nav.switchLangLabel}
+  </a>
+</nav>
+
+<!-- 1. HERO SECTION (Video Background + Glitch Title) -->
+<section
+  id="home"
+  data-section="home"
+  class="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#050505]"
+>
+  <video
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="auto"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover grayscale contrast-115"
+  >
+    <source src="/videos/hero-bg.mp4" type="video/mp4" />
+  </video>
+
+  <!-- Dark contrast vignette + subtle scanlines so hero text remains crisp -->
+  <div class="pointer-events-none absolute inset-0 bg-black/55"></div>
+  <div class="scanlines-subtle pointer-events-none absolute inset-0"></div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#070707] to-transparent"></div>
+
+  <div class="relative z-10 mx-auto max-w-4xl px-6 text-center">
+    <p class="font-mono-code mb-4 text-xs font-semibold uppercase tracking-widest text-zinc-400">
+      {farhanProfile.monogram} // {t.hero.eyebrow}
+    </p>
+    <h1 class="glitch-title glitch-animate text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
+      WELCOME TO MY PORTFOLIO
+    </h1>
+    <p class="mx-auto mt-5 max-w-2xl text-base font-semibold text-zinc-200 sm:text-xl">
+      {farhanProfile.name} — “{t.hero.headline}”
+    </p>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+      {t.hero.summary}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+      <a
+        href="#projects"
+        class="glitch-btn inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-zinc-950"
+      >
+        <span>{t.hero.viewProjects}</span>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+      <a
+        href="#contact"
+        class="glitch-btn inline-flex items-center gap-2 rounded-xl border border-white/25 bg-zinc-950/60 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md hover:bg-zinc-900"
+      >
+        <span>{t.hero.contactMe}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ABOUT ME + EDUCATION + SKILLS + 3D FOLDERS (Dark Monochrome Topographic) -->
+<section id="about" data-section="about" class="topo-dark relative py-24 text-zinc-100">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <h2 class="reveal-up glitch-title text-center text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+      {t.about.title}
+    </h2>
+
+    <!-- 3-Column Bio + Monochrome Portrait with Glitch Mask Reveal -->
+    <div class="mt-14 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      <!-- Left -->
+      <div class="reveal-up text-center lg:col-span-4 lg:text-left">
+        <p class="font-mono-code text-lg font-bold text-zinc-400 sm:text-xl">Hi, I'm</p>
+        <h3 class="glitch-title mt-1 text-4xl font-black tracking-tight text-white sm:text-5xl">
+          {farhanProfile.name}
+        </h3>
+        <div class="mt-4 flex flex-wrap justify-center gap-1.5 lg:justify-start">
+          {
+            farhanProfile.roles.map((role) => (
+              <span class="rounded-lg border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300">
+                {role}
+              </span>
+            ))
+          }
+        </div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <a
+            href={farhanProfile.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="glitch-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-zinc-950"
+          >
+            <span>{t.contact.viewGithub}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Center: Cardless Transparent Portrait with Localized Cursor Glitch -->
+      <div class="reveal-up flex flex-col items-center lg:col-span-4">
+        <div
+          id="portrait-glitch-wrap"
+          class="relative h-88 w-72 select-none"
+          style="--gx: -200px; --gy: -200px;"
+        >
+          <img
+            src="/images/about-portrait.png"
+            alt={farhanProfile.name}
+            class="h-full w-full object-contain object-bottom grayscale contrast-115"
+            draggable="false"
+          />
+
+          <!-- Localized Glitch Overlay (masked to cursor radius only) -->
+          <div
+            id="portrait-glitch-mask"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150"
+            style="-webkit-mask-image: radial-gradient(circle 75px at var(--gx) var(--gy), #000 0%, rgba(0,0,0,0.85) 45%, transparent 78%); mask-image: radial-gradient(circle 75px at var(--gx) var(--gy), #000 0%, rgba(0,0,0,0.85) 45%, transparent 78%);"
+          >
+            <img
+              src="/images/about-portrait.png"
+              alt=""
+              class="portrait-glitch-cyan absolute inset-0 h-full w-full object-contain object-bottom grayscale contrast-150"
+              style="filter: drop-shadow(4px 0 0 rgba(34, 211, 238, 0.95));"
+              draggable="false"
+            />
+            <img
+              src="/images/about-portrait.png"
+              alt=""
+              class="portrait-glitch-rose absolute inset-0 h-full w-full object-contain object-bottom grayscale contrast-150"
+              style="filter: drop-shadow(-4px 0 0 rgba(244, 63, 94, 0.95));"
+              draggable="false"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: About Bio + View Projects -->
+      <div class="reveal-up space-y-3 text-center lg:col-span-4 lg:text-left">
+        {
+          t.about.paragraphs.map((p) => (
+            <p class="text-sm leading-relaxed text-zinc-300">{p}</p>
+          ))
+        }
+        <div class="pt-2">
+          <a
+            href="#projects"
+            class="glitch-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-zinc-950"
+          >
+            <span>{t.hero.viewProjects}</span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education & Focus Timeline -->
+    <div id="education" class="mt-24 grid grid-cols-1 gap-10 lg:grid-cols-2">
+      <div class="reveal-up">
+        <h3 class="mb-6 text-2xl font-extrabold tracking-tight text-white">{t.education.title}</h3>
+        <div class="relative space-y-5 border-l border-zinc-800 pl-7">
+          <!-- 1. Politeknik Negeri Padang -->
+          <div class="glitch-card relative rounded-2xl border border-white/15 bg-zinc-900/80 p-5 backdrop-blur-xs">
+            <span class="font-mono-code absolute -left-10 top-5 flex h-6 w-6 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-xs font-bold text-white">
+              1
+            </span>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3.5">
+                <img
+                  src="/images/logo-pnp.png"
+                  alt="Logo Politeknik Negeri Padang"
+                  class="h-11 w-11 shrink-0 object-contain"
+                />
+                <div>
+                  <p class="text-xs font-medium text-zinc-400">{farhanProfile.education.institution}</p>
+                  <h4 class="text-base font-bold text-white">{farhanProfile.education.program}</h4>
+                  <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+                    <span class="rounded-full border border-white/10 bg-zinc-800 px-2.5 py-0.5 font-medium">
+                      {farhanProfile.education.semester}
+                    </span>
+                    <span class="rounded-full bg-white px-2.5 py-0.5 font-bold text-zinc-950">
+                      {t.education.gpaLabel}: {farhanProfile.education.gpa}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <span class="font-mono-code shrink-0 text-xs text-zinc-300">{t.education.activeStatus}</span>
+            </div>
+          </div>
+
+          <!-- 2. SMAN 4 Kota Pariaman -->
+          <div class="glitch-card relative rounded-2xl border border-white/15 bg-zinc-900/80 p-5 backdrop-blur-xs">
+            <span class="font-mono-code absolute -left-10 top-5 flex h-6 w-6 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-xs font-bold text-white">
+              2
+            </span>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3.5">
+                <img
+                  src="/images/logo-sman4.png"
+                  alt="Logo SMAN 4 Kota Pariaman"
+                  class="h-11 w-11 shrink-0 object-contain"
+                />
+                <div>
+                  <p class="text-xs font-medium text-zinc-400">Sekolah Menengah Atas</p>
+                  <h4 class="text-base font-bold text-white">SMAN 4 Kota Pariaman</h4>
+                  <p class="mt-1 text-xs text-zinc-400">Kota Pariaman, Sumatera Barat</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-up">
+        <h3 class="mb-6 text-2xl font-extrabold tracking-tight text-white">{t.about.focusTitle}</h3>
+        <div class="relative space-y-3 border-l border-zinc-800 pl-7">
+          {
+            farhanProfile.focusAreas[lang].map((focus, idx) => (
+              <div class="glitch-card relative rounded-2xl border border-white/15 bg-zinc-900/80 px-4 py-3.5 backdrop-blur-xs">
+                <span class="font-mono-code absolute -left-10 top-3.5 flex h-6 w-6 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-xs font-bold text-white">
+                  {idx + 1}
+                </span>
+                <p class="text-sm font-semibold text-white">{focus}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical Skills Section (Monochrome Cards, NO percentages) -->
+    <div id="skills" data-section="skills" class="mt-24 scroll-mt-24">
+      <div class="reveal-up text-center">
+        <p class="font-mono-code text-xs font-semibold uppercase tracking-widest text-zinc-400">
+          {t.skills.eyebrow}
+        </p>
+        <h3 class="glitch-title mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          {t.skills.title}
+        </h3>
+        <p class="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
+          {t.skills.subtitle}
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          skillGroups.map((group) => (
+            <div
+              class={`glitch-card reveal-up flex flex-col justify-between rounded-2xl border border-white/15 bg-zinc-900/80 p-6 backdrop-blur-xs ${
+                group.id === 'ai' ? 'md:col-span-2 lg:col-span-2' : ''
+              }`}
+            >
+              <div>
+                <h4 class="font-mono-code text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                  {group.label[lang]}
+                </h4>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {group.items.map((skill) => (
+                    <span class="rounded-xl border border-white/15 bg-zinc-950 px-3 py-1.5 text-sm font-medium text-zinc-100">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              {group.note && (
+                <p class="mt-4 border-t border-white/10 pt-3.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {group.note[lang]}
+                </p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- 3 Interactive Monochrome 3D Folder Cards -->
+    <div class="reveal-up mt-20 grid grid-cols-1 gap-8 sm:grid-cols-3">
+      <a href="#projects" class="folder-card group relative mt-4 block text-left">
+        <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
+        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-white p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{projectsList.length}</p>
+              <p class="text-xs font-medium text-zinc-400">Projects</p>
+            </div>
+            <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#skills" class="folder-card group relative mt-4 block text-left">
+        <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
+        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-zinc-200 p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{skillGroups.length}</p>
+              <p class="text-xs font-medium text-zinc-400">Skill Groups</p>
+            </div>
+            <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#education" class="folder-card group relative mt-4 block text-left">
+        <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
+        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
+          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-white p-2.5 shadow-lg">
+            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
+          </div>
+          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
+            <div class="h-2 w-10 rounded bg-white/40"></div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
+            <div>
+              <p class="text-2xl font-black text-white">{farhanProfile.education.gpa}</p>
+              <p class="text-xs font-medium text-zinc-400">IPK • {farhanProfile.education.semester}</p>
+            </div>
+            <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. GIANT PORTFOLIO BANNER & LIGHT MONOCHROME TOPOGRAPHIC PROJECTS -->
+<section id="projects" data-section="projects" class="topo-light relative overflow-hidden pt-16 pb-24 text-zinc-950">
+  <div class="mx-auto max-w-6xl px-5 text-center sm:px-8">
+    <h2 class="reveal-up glitch-title select-none text-5xl font-black tracking-tighter text-zinc-950 sm:text-7xl md:text-8xl lg:text-9xl">
+      PORTFOLIO
+    </h2>
+    <p class="mx-auto mt-4 max-w-2xl text-sm text-zinc-600 sm:text-base">
+      {t.projects.subtitle}
+    </p>
+  </div>
+
+  <div class="mx-auto mt-12 max-w-6xl px-5 sm:px-8">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        projectsList.map((project) => (
+          <article class="glitch-card reveal-up group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <div>
+              <div class="overflow-hidden border-b border-zinc-200">
+                <ProjectThumbnail project={project} />
+              </div>
+
+              <div class="p-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-code rounded-md bg-zinc-950 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    {project.category[lang]}
+                  </span>
+                  <span class="font-mono-code text-[11px] text-zinc-500">
+                    {project.semester}
+                  </span>
+                </div>
+
+                <h3 class="mt-3 text-xl font-extrabold text-zinc-950">
+                  {project.title}
+                </h3>
+
+                <p class="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {project.shortDesc[lang]}
+                </p>
+
+                {project.tech && project.tech.length > 0 && (
+                  <div class="mt-4 flex flex-wrap gap-1.5">
+                    {project.tech.map((item) => (
+                      <span class="font-mono-code rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div class="border-t border-zinc-100 px-6 py-4">
+              <button
+                type="button"
+                data-open-project={project.id}
+                class="open-project-btn glitch-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-bold text-white"
+              >
+                <span>{t.projects.viewDetails}</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 4. CONTACT SECTION (Light Monochrome Topographic) -->
+<section id="contact" data-section="contact" class="topo-light border-t border-zinc-200 py-20 text-zinc-950">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-5">
+        <div class="glitch-card reveal-up rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+          <p class="font-mono-code text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            {t.contact.eyebrow}
+          </p>
+          <h3 class="glitch-title mt-2 text-2xl font-extrabold text-zinc-950">{t.contact.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-600">{t.contact.subtitle}</p>
+
+          <dl class="mt-6 space-y-3 border-t border-zinc-100 pt-5 text-sm">
+            <div>
+              <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.emailLabel}</dt>
+              <dd class="mt-0.5 font-semibold text-zinc-950">
+                <a href={`mailto:${farhanProfile.email}`} class="hover:underline">
+                  {farhanProfile.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.githubLabel}</dt>
+              <dd class="mt-0.5 font-semibold text-zinc-950">
+                <a href={farhanProfile.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                  {farhanProfile.githubHandle}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.locationLabel}</dt>
+              <dd class="mt-0.5 font-semibold text-zinc-950">{farhanProfile.location}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={`mailto:${farhanProfile.email}`}
+              class="glitch-btn inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-bold text-white"
+            >
+              <span>{t.contact.emailMe}</span>
+            </a>
+            <a
+              href={farhanProfile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="glitch-btn inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-950"
+            >
+              <span>{t.contact.viewGithub}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="glitch-card reveal-up rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+          <h3 class="text-xl font-extrabold text-zinc-950">{t.contact.formTitle}</h3>
+          <form id="farhan-contact-form" data-email={farhanProfile.email} class="mt-5 space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="c-name" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formName}</label>
+                <input
+                  id="c-name"
+                  type="text"
+                  required
+                  class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label for="c-email" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formEmail}</label>
+                <input
+                  id="c-email"
+                  type="email"
+                  required
+                  class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="c-msg" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formMessage}</label>
+              <textarea
+                id="c-msg"
+                rows="4"
+                required
+                class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
+              ></textarea>
+            </div>
+            <button
+              type="submit"
+              class="glitch-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 text-sm font-bold text-white"
+            >
+              <span>{t.contact.formSubmit}</span>
+            </button>
+            <p class="text-center text-xs text-zinc-500">{t.contact.formNote}</p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-8 text-xs text-zinc-500 sm:flex-row">
+      <p>© {year} {farhanProfile.name}. {t.footer.rights}</p>
+      <div class="flex flex-wrap items-center gap-4 font-medium">
+        <a href="#about" class="hover:text-zinc-950">{t.nav.about}</a>
+        <a href="#skills" class="hover:text-zinc-950">{t.nav.skills}</a>
+        <a href="#projects" class="hover:text-zinc-950">{t.nav.projects}</a>
+        <a href={`mailto:${farhanProfile.email}`} class="hover:text-zinc-950">Email</a>
+        <a href={farhanProfile.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-zinc-950">GitHub</a>
+        <a href="#home" class="glitch-btn rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-zinc-950">
+          ↑ {t.footer.backToTop}
+        </a>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- PROJECT DETAIL MODAL -->
+<div
+  id="project-detail-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pm-title"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm"
+>
+  <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-950 shadow-2xl sm:p-8">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p id="pm-meta" class="font-mono-code text-xs font-semibold text-zinc-500"></p>
+        <h3 id="pm-title" class="mt-1 text-2xl font-extrabold text-zinc-950"></h3>
+      </div>
+      <button
+        id="pm-close"
+        type="button"
+        aria-label={t.projects.closeModal}
+        class="cursor-pointer rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div id="pm-image-wrap" class="mt-4 hidden overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950">
+      <button
+        id="pm-image-btn"
+        type="button"
+        class="group/pm relative block w-full cursor-zoom-in"
+      >
+        <img id="pm-image" src="" alt="" class="max-h-60 w-full object-cover object-top" />
+        <span class="font-mono-code pointer-events-none absolute right-2.5 bottom-2.5 rounded-lg border border-white/20 bg-zinc-950/80 px-2.5 py-1 text-[11px] font-semibold text-white opacity-90">
+          ⤢ Full Image
+        </span>
+      </button>
+    </div>
+
+    <p id="pm-desc" class="mt-4 text-sm leading-relaxed text-zinc-600"></p>
+
+    <div id="pm-contribution-wrap" class="mt-5 hidden rounded-xl bg-zinc-100 p-4">
+      <p class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        {t.projects.contributionLabel}
+      </p>
+      <p id="pm-contribution" class="mt-1.5 text-sm text-zinc-900"></p>
+    </div>
+
+    <div id="pm-focus-wrap" class="mt-5 hidden rounded-xl bg-zinc-100 p-4">
+      <p class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        {t.projects.focusLabel}
+      </p>
+      <ul id="pm-focus-list" class="mt-2 space-y-1.5 text-sm text-zinc-900"></ul>
+    </div>
+
+    <div id="pm-brand-wrap" class="mt-5 hidden rounded-xl border border-[#111111]/15 bg-[#F3EEE3] p-4 text-[#111111]">
+      <p class="font-mono-code text-[11px] font-semibold uppercase tracking-wider">
+        {t.projects.brandIdentityLabel}
+      </p>
+      <div class="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+        <span class="inline-flex items-center gap-2"><span class="h-4 w-4 rounded-full border border-black/20 bg-[#F3EEE3]"></span>Cream #F3EEE3</span>
+        <span class="inline-flex items-center gap-2"><span class="h-4 w-4 rounded-full bg-[#111111]"></span>Black #111111</span>
+        <span class="inline-flex items-center gap-2"><span class="h-4 w-4 rounded-full bg-[#D9541E]"></span>Orange #D9541E</span>
+      </div>
+    </div>
+
+    <div id="pm-tech-wrap" class="mt-5 hidden">
+      <p class="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        {t.projects.techLabel}
+      </p>
+      <div id="pm-tech-list" class="mt-2 flex flex-wrap gap-2"></div>
+    </div>
+
+    <p class="mt-6 border-t border-zinc-100 pt-4 text-xs text-zinc-400">
+      {t.projects.screenshotNote}
+    </p>
+  </div>
+</div>
+
+<!-- FULL IMAGE LIGHTBOX MODAL -->
+<div
+  id="image-lightbox-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lightbox-title"
+  class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+>
+  <div class="mb-3 flex w-full max-w-6xl items-center justify-between gap-4 px-2">
+    <p id="lightbox-title" class="text-sm font-bold text-white sm:text-base"></p>
+    <button
+      id="lightbox-close"
+      type="button"
+      class="cursor-pointer rounded-xl border border-white/20 bg-zinc-900 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white hover:text-zinc-950"
+    >
+      ✕ Close
+    </button>
+  </div>
+  <img
+    id="lightbox-img"
+    src=""
+    alt=""
+    class="max-h-[85vh] max-w-[94vw] rounded-xl border border-white/15 object-contain shadow-2xl"
+  />
+</div>
+
+<script
+  id="projects-data-json"
+  type="application/json"
+  set:html={JSON.stringify(
+    projectsList.map((p) => ({
+      id: p.id,
+      title: p.title,
+      meta: [p.category[lang], p.course?.[lang], p.semester].filter(Boolean).join(' • '),
+      desc: p.fullDesc[lang],
+      contribution: p.contribution?.[lang] ?? null,
+      focusPoints: p.focusPoints?.map((f) => f[lang]) ?? null,
+      tech: p.tech ?? null,
+      image: p.image ?? null,
+      isBarantau: p.thumbnailType === 'barantau',
+    }))
+  )}
+/>
+
+<script>
+  const navLinks = Array.from(document.querySelectorAll('.nav-pill'));
+  const ghost = document.getElementById('nav-ghost');
+  const floatingNav = document.getElementById('floating-nav');
+
+  function setActiveNav(sectionId) {
+    let activeEl = null;
+    navLinks.forEach((link) => {
+      const target = link.getAttribute('data-nav');
+      if (target === sectionId) {
+        link.classList.add('active', 'bg-white', 'text-zinc-950');
+        link.classList.remove('text-zinc-400');
+        activeEl = link;
+      } else {
+        link.classList.remove('active', 'bg-white', 'text-zinc-950');
+        link.classList.add('text-zinc-400');
+      }
+    });
+
+    if (activeEl && ghost && floatingNav) {
+      const linkRect = activeEl.getBoundingClientRect();
+      const navRect = floatingNav.getBoundingClientRect();
+      const centerX = linkRect.left - navRect.left + linkRect.width / 2 - 14;
+      ghost.style.transform = `translateX(${centerX}px)`;
+    }
+  }
+
+  requestAnimationFrame(() => setActiveNav('home'));
+  window.addEventListener('resize', () => {
+    const current = document.querySelector('.nav-pill.active')?.getAttribute('data-nav') || 'home';
+    setActiveNav(current);
+  });
+
+  const sections = document.querySelectorAll('[data-section]');
+  const navObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('data-section');
+          if (id) setActiveNav(id);
+        }
+      });
+    },
+    { threshold: 0.25 }
+  );
+  sections.forEach((s) => navObserver.observe(s));
+
+  const revealEls = document.querySelectorAll('.reveal-up');
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+  revealEls.forEach((el) => revealObserver.observe(el));
+
+  const rawJson = document.getElementById('projects-data-json')?.textContent || '[]';
+  const projectsData = JSON.parse(rawJson);
+  const modal = document.getElementById('project-detail-modal');
+
+  function openProjectModal(projectId) {
+    const p = projectsData.find((item) => item.id === projectId);
+    if (!p || !modal) return;
+
+    document.getElementById('pm-meta').textContent = p.meta;
+    document.getElementById('pm-title').textContent = p.title;
+    document.getElementById('pm-desc').textContent = p.desc;
+
+    const imgWrap = document.getElementById('pm-image-wrap');
+    const imgEl = document.getElementById('pm-image');
+    const imgBtn = document.getElementById('pm-image-btn');
+    if (p.image && imgWrap && imgEl && imgBtn) {
+      imgEl.src = p.image;
+      imgEl.alt = p.title;
+      imgBtn.onclick = () => openLightbox(p.image, p.title);
+      imgWrap.classList.remove('hidden');
+    } else {
+      imgWrap?.classList.add('hidden');
+    }
+
+    const contribWrap = document.getElementById('pm-contribution-wrap');
+    const contribEl = document.getElementById('pm-contribution');
+    if (p.contribution && contribWrap && contribEl) {
+      contribEl.textContent = p.contribution;
+      contribWrap.classList.remove('hidden');
+    } else {
+      contribWrap?.classList.add('hidden');
+    }
+
+    const focusWrap = document.getElementById('pm-focus-wrap');
+    const focusList = document.getElementById('pm-focus-list');
+    if (p.focusPoints && focusWrap && focusList) {
+      focusList.innerHTML = '';
+      p.focusPoints.forEach((pt) => {
+        const li = document.createElement('li');
+        li.textContent = `• ${pt}`;
+        focusList.appendChild(li);
+      });
+      focusWrap.classList.remove('hidden');
+    } else {
+      focusWrap?.classList.add('hidden');
+    }
+
+    const brandWrap = document.getElementById('pm-brand-wrap');
+    if (p.isBarantau) {
+      brandWrap?.classList.remove('hidden');
+    } else {
+      brandWrap?.classList.add('hidden');
+    }
+
+    const techWrap = document.getElementById('pm-tech-wrap');
+    const techList = document.getElementById('pm-tech-list');
+    if (p.tech && p.tech.length && techWrap && techList) {
+      techList.innerHTML = '';
+      p.tech.forEach((tech) => {
+        const span = document.createElement('span');
+        span.className = 'font-mono-code rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-800';
+        span.textContent = tech;
+        techList.appendChild(span);
+      });
+      techWrap.classList.remove('hidden');
+    } else {
+      techWrap?.classList.add('hidden');
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeProjectModal() {
+    modal?.classList.add('hidden');
+    modal?.classList.remove('flex');
+  }
+
+  document.querySelectorAll('.open-project-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-open-project');
+      if (id) openProjectModal(id);
+    });
+  });
+
+  document.getElementById('pm-close')?.addEventListener('click', closeProjectModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeProjectModal();
+  });
+
+  // Full Image Lightbox
+  const lightbox = document.getElementById('image-lightbox-modal');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxTitle = document.getElementById('lightbox-title');
+
+  function openLightbox(src, title) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = title || '';
+    if (lightboxTitle) lightboxTitle.textContent = title || '';
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+  }
+
+  function closeLightbox() {
+    lightbox?.classList.add('hidden');
+    lightbox?.classList.remove('flex');
+  }
+
+  document.querySelectorAll('.open-full-image-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.getAttribute('data-full-image');
+      const title = btn.getAttribute('data-full-title') || '';
+      if (src) openLightbox(src, title);
+    });
+  });
+
+  document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeProjectModal();
+    }
+  });
+
+  const form = document.getElementById('farhan-contact-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const targetEmail = form.getAttribute('data-email') || 'farhannajman2217@gmail.com';
+    const name = document.getElementById('c-name')?.value?.trim() || '';
+    const sender = document.getElementById('c-email')?.value?.trim() || '';
+    const msg = document.getElementById('c-msg')?.value?.trim() || '';
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${sender}\n\n${msg}`);
+    window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+  });
+
+  // Localized Cursor Glitch on About Portrait
+  const portraitWrap = document.getElementById('portrait-glitch-wrap');
+  const portraitMask = document.getElementById('portrait-glitch-mask');
+  if (portraitWrap && portraitMask) {
+    portraitWrap.addEventListener('mousemove', (e) => {
+      const rect = portraitWrap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      portraitWrap.style.setProperty('--gx', `${x}px`);
+      portraitWrap.style.setProperty('--gy', `${y}px`);
+      portraitMask.style.opacity = '1';
+    });
+    portraitWrap.addEventListener('mouseleave', () => {
+      portraitMask.style.opacity = '0';
+    });
+  }
+</script>

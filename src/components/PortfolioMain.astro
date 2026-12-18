@@ -16,7 +16,7 @@ const year = new Date().getFullYear();
 <nav
   id="floating-nav"
   aria-label="Primary Navigation"
-  class="fixed top-5 left-1/2 z-40 flex max-w-[95vw] -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-zinc-950/85 px-2 py-1.5 shadow-2xl backdrop-blur-md"
+  class="fixed top-9 left-1/2 z-40 flex max-w-[95vw] -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-zinc-950/85 px-2 py-1.5 shadow-2xl backdrop-blur-md"
 >
   <!-- Cute Ghost Mascot that glides over the active tab -->
   <div
@@ -26,14 +26,23 @@ const year = new Date().getFullYear();
     style="transform: translateX(0px);"
   >
     <div class="ghost-bob flex flex-col items-center">
-      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+      <svg
+        id="ghost-body"
+        width="30"
+        height="30"
+        viewBox="0 0 36 36"
+        fill="none"
+        class="transition-transform duration-300 ease-out"
+      >
         <path
-          d="M18 4C10.82 4 5 9.82 5 17v12.5c0 .9 1.05 1.38 1.73.8l2.77-2.36a1.5 1.5 0 0 1 1.98.02l2.52 2.24a1.5 1.5 0 0 0 2 0l2.52-2.24a1.5 1.5 0 0 1 1.98-.02l2.77 2.36c.68.58 1.73.1 1.73-.8V17C31 9.82 25.18 4 18 4Z"
+          d="M19 4C11.82 4 6 9.82 6 17v11.5c0 .9-1.8 2.3-2.5 2.5 2.2.6 4.6-.4 6-1.9l2.4 2.1a1.5 1.5 0 0 0 2 0l2.5-2.2a1.5 1.5 0 0 1 2 0l2.5 2.2a1.5 1.5 0 0 0 2 0l2.7-2.4c.7-.6 1.7-.1 1.7.8V17C32 9.82 26.18 4 19 4Z"
           fill="#ffffff"
         />
-        <circle cx="13.5" cy="15.5" r="2" fill="#09090b" />
-        <circle cx="22.5" cy="15.5" r="2" fill="#09090b" />
-        <ellipse cx="18" cy="19.5" rx="1.6" ry="1.1" fill="#71717a" opacity="0.6" />
+        <g id="ghost-face" class="transition-transform duration-200 ease-out">
+          <circle cx="15.5" cy="15.5" r="2" fill="#09090b" />
+          <circle cx="24" cy="15.5" r="2" fill="#09090b" />
+          <ellipse cx="20" cy="19.5" rx="1.6" ry="1.1" fill="#71717a" opacity="0.6" />
+        </g>
       </svg>
     </div>
   </div>
@@ -122,8 +131,9 @@ const year = new Date().getFullYear();
 </section>
 
 <!-- 2. ABOUT ME + EDUCATION + SKILLS + 3D FOLDERS (Dark Monochrome Topographic) -->
-<section id="about" data-section="about" class="topo-dark relative py-24 text-zinc-100">
+<section id="about" class="topo-dark relative py-24 text-zinc-100">
   <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div data-section="about">
     <h2 class="reveal-up glitch-title text-center text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
       {t.about.title}
     </h2>
@@ -289,6 +299,7 @@ const year = new Date().getFullYear();
           }
         </div>
       </div>
+    </div>
     </div>
 
     <!-- Technical Skills Section (Monochrome Cards, NO percentages) -->
@@ -717,16 +728,24 @@ const year = new Date().getFullYear();
 <script>
   const navLinks = Array.from(document.querySelectorAll('.nav-pill'));
   const ghost = document.getElementById('nav-ghost');
+  const ghostBody = document.getElementById('ghost-body');
+  const ghostFace = document.getElementById('ghost-face');
   const floatingNav = document.getElementById('floating-nav');
+  let currentNavIdx = 0;
+  let lookResetTimer = null;
+  let clickLockUntil = 0;
 
   function setActiveNav(sectionId) {
     let activeEl = null;
-    navLinks.forEach((link) => {
+    let targetIdx = currentNavIdx;
+
+    navLinks.forEach((link, idx) => {
       const target = link.getAttribute('data-nav');
       if (target === sectionId) {
         link.classList.add('active', 'bg-white', 'text-zinc-950');
         link.classList.remove('text-zinc-400');
         activeEl = link;
+        targetIdx = idx;
       } else {
         link.classList.remove('active', 'bg-white', 'text-zinc-950');
         link.classList.add('text-zinc-400');
@@ -737,9 +756,37 @@ const year = new Date().getFullYear();
       const linkRect = activeEl.getBoundingClientRect();
       const navRect = floatingNav.getBoundingClientRect();
       const centerX = linkRect.left - navRect.left + linkRect.width / 2 - 14;
+
+      if (targetIdx !== currentNavIdx) {
+        const goingRight = targetIdx > currentNavIdx;
+        const flipX = goingRight ? 1 : -1;
+        if (ghostFace) {
+          ghostFace.style.transform = 'translateX(2.5px)';
+        }
+        if (ghostBody) {
+          ghostBody.style.transform = `scaleX(${flipX}) rotate(10deg)`;
+        }
+        clearTimeout(lookResetTimer);
+        lookResetTimer = setTimeout(() => {
+          if (ghostFace) ghostFace.style.transform = 'translateX(0px)';
+          if (ghostBody) ghostBody.style.transform = `scaleX(${flipX}) rotate(0deg)`;
+        }, 420);
+        currentNavIdx = targetIdx;
+      }
+
       ghost.style.transform = `translateX(${centerX}px)`;
     }
   }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = link.getAttribute('data-nav');
+      if (target) {
+        clickLockUntil = Date.now() + 850;
+        setActiveNav(target);
+      }
+    });
+  });
 
   requestAnimationFrame(() => setActiveNav('home'));
   window.addEventListener('resize', () => {
@@ -747,19 +794,21 @@ const year = new Date().getFullYear();
     setActiveNav(current);
   });
 
-  const sections = document.querySelectorAll('[data-section]');
-  const navObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('data-section');
-          if (id) setActiveNav(id);
-        }
-      });
-    },
-    { threshold: 0.25 }
-  );
-  sections.forEach((s) => navObserver.observe(s));
+  const sections = Array.from(document.querySelectorAll('[data-section]'));
+  function updateActiveSectionFromScroll() {
+    if (Date.now() < clickLockUntil) return;
+    const triggerY = window.innerHeight * 0.38;
+    let activeId = 'home';
+    for (const sec of sections) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= triggerY) {
+        const id = sec.getAttribute('data-section');
+        if (id) activeId = id;
+      }
+    }
+    setActiveNav(activeId);
+  }
+  window.addEventListener('scroll', updateActiveSectionFromScroll, { passive: true });
 
   const revealEls = Array.from(document.querySelectorAll('.reveal-up'));
   revealEls.forEach((el, idx) => {

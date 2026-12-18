@@ -26,6 +26,8 @@ export const farhanProfile = {
   email: 'farhannajman2217@gmail.com',
   githubUrl: 'https://github.com/FarhanNajman',
   githubHandle: 'github.com/FarhanNajman',
+  instagramUrl: 'https://www.instagram.com/frhn_njmn?gwpx=Zmx6NzZoNXg2MjR4',
+  tiktokUrl: 'https://www.tiktok.com/@frhn_njmn?_r=1&_t=ZS-9CKgj8qUvR3',
   location: 'Kota Pariaman, Sumatera Barat, Indonesia',
   education: {
     institution: 'Politeknik Negeri Padang',

@@ -20,6 +20,14 @@ export interface ProjectItem {
   image?: string; // Optional: replace with '/images/project.png' when real screenshots are ready
 }
 
+export interface CertificateItem {
+  id: string;
+  title: string;
+  issuer: string;
+  description: { id: string; en: string };
+  image: string;
+}
+
 export const farhanProfile = {
   monogram: 'FN',
   name: 'Farhan Najman',
@@ -166,5 +174,28 @@ export const projectsList: ProjectItem[] = [
     ],
     thumbnailType: 'barantau',
     image: '/images/projects/barantau.png',
+  },
+];
+
+export const certificatesList: CertificateItem[] = [
+  {
+    id: 'cert-aws',
+    title: 'AWS Academy Graduate - Cloud Foundation',
+    issuer: 'AWS Academy',
+    description: {
+      id: 'Menyelesaikan pelatihan AWS Academy Cloud Foundations selama 20 jam yang mencakup dasar-dasar komputasi awan (cloud computing), konsep infrastruktur cloud, layanan inti AWS, keamanan cloud, serta pemahaman dasar arsitektur dan pengelolaan layanan cloud.',
+      en: 'Completed the 20-hour AWS Academy Cloud Foundations training covering cloud computing fundamentals, cloud infrastructure concepts, core AWS services, cloud security, and foundational cloud architecture and service management.',
+    },
+    image: '/images/certificates/aws-cloud-foundation.jpg',
+  },
+  {
+    id: 'cert-ai',
+    title: 'Pathway Completion Certificate – Apply AI at Work',
+    issuer: 'OpenAI Academy',
+    description: {
+      id: 'Menyelesaikan program pembelajaran OpenAI Academy yang mencakup dasar-dasar AI, teknik prompting, pengembangan workflow berbasis AI, serta pemanfaatan AI Agent untuk meningkatkan efisiensi pekerjaan. Memahami evaluasi hasil AI dan penerapan pengawasan manusia dalam penggunaan AI.',
+      en: 'Completed the OpenAI Academy learning program covering AI fundamentals, prompting techniques, AI-based workflow development, and leveraging AI Agents to improve work efficiency, including AI output evaluation and human-in-the-loop oversight.',
+    },
+    image: '/images/certificates/apply-ai-at-work.jpg',
   },
 ];

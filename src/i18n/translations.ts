@@ -57,6 +57,12 @@ export const translations = {
       screenshotNote: 'Placeholder visual — siap diganti screenshot proyek asli.',
       closeModal: 'Tutup',
     },
+    certificates: {
+      eyebrow: '04 / Certificates',
+      title: 'Sertifikat & Pelatihan',
+      subtitle: 'Sertifikat penyelesaian pelatihan cloud dan penerapan AI dalam pekerjaan.',
+      viewCert: 'Lihat Sertifikat',
+    },
     education: {
       eyebrow: '04 / Education',
       title: 'Riwayat Pendidikan',
@@ -141,6 +147,12 @@ export const translations = {
       brandIdentityLabel: 'BARANTAU Brand Identity',
       screenshotNote: 'Visual placeholder — ready to be replaced with actual screenshots.',
       closeModal: 'Close',
+    },
+    certificates: {
+      eyebrow: '04 / Certificates',
+      title: 'Certificates',
+      subtitle: 'Completion certificates in cloud foundations and applying AI at work.',
+      viewCert: 'View Certificate',
     },
     education: {
       eyebrow: '04 / Education',

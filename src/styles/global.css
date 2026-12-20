@@ -141,6 +141,38 @@
   filter: contrast(1.12) drop-shadow(3px 0 0 rgba(34, 211, 238, 0.55)) drop-shadow(-3px 0 0 rgba(244, 63, 94, 0.55));
 }
 
+@keyframes fastGlitchText {
+  0% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 2px 0 rgba(34, 211, 238, 0.9), -2px 0 rgba(244, 63, 94, 0.9);
+  }
+  20% {
+    transform: translate(-2px, 1px) skewX(-6deg);
+    text-shadow: -3px 0 rgba(34, 211, 238, 0.95), 3px 0 rgba(244, 63, 94, 0.95);
+  }
+  40% {
+    transform: translate(2px, -1px) skewX(5deg);
+    text-shadow: 3px 0 rgba(34, 211, 238, 0.95), -3px 0 rgba(244, 63, 94, 0.95);
+  }
+  60% {
+    transform: translate(-1px, -1px) skewX(-4deg);
+    text-shadow: -2px 1px rgba(34, 211, 238, 0.9), 2px -1px rgba(244, 63, 94, 0.9);
+  }
+  80% {
+    transform: translate(2px, 1px) skewX(4deg);
+    text-shadow: 2px -1px rgba(34, 211, 238, 0.95), -2px 1px rgba(244, 63, 94, 0.95);
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 2px 0 rgba(34, 211, 238, 0.9), -2px 0 rgba(244, 63, 94, 0.9);
+  }
+}
+
+.glitch-text-fast {
+  animation: fastGlitchText 0.22s steps(2, end) infinite;
+  will-change: transform;
+}
+
 @keyframes mlCardGlitch3s {
   0%, 86%, 100% {
     transform: translate(0, 0) skewX(0deg);

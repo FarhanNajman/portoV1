@@ -198,4 +198,24 @@ export const certificatesList: CertificateItem[] = [
     },
     image: '/images/certificates/apply-ai-at-work.jpg',
   },
+  {
+    id: 'cert-laravel',
+    title: 'Dasar - Dasar Framework Laravel',
+    issuer: 'BISA AI Academy',
+    description: {
+      id: 'Menyelesaikan pelatihan Framework Laravel di BISA AI Academy yang mencakup cara kerja Laravel dengan Composer dan Artisan, paradigma MVC (Models, Views, Controllers), pengelolaan Routes, Eloquent ORM, dan Seeder, hingga pembuatan aplikasi CRUD sederhana.',
+      en: 'Completed Laravel Framework training at BISA AI Academy covering Laravel workflow with Composer and Artisan, the MVC paradigm (Models, Views, Controllers), Routes, Eloquent ORM, and Seeders, through building a simple CRUD web application.',
+    },
+    image: '/images/certificates/bisa-ai-laravel.png',
+  },
+  {
+    id: 'cert-excel',
+    title: 'Basic Excel',
+    issuer: 'BISA AI Academy',
+    description: {
+      id: 'Menyelesaikan pelatihan Microsoft Excel di BISA AI Academy yang mencakup pengelolaan workbook dan data, pemformatan tabel serta conditional formatting, penyusunan rumus dasar hingga lanjutan (IF bertingkat, VLOOKUP, XLOOKUP, SUMIFS, COUNTIFS), serta visualisasi data melalui grafik, PivotTable, PivotChart, Slicer, dan dasbor sederhana.',
+      en: 'Completed Microsoft Excel training at BISA AI Academy covering workbook and data management, table formatting and conditional formatting, basic to advanced formulas (nested IF, VLOOKUP, XLOOKUP, SUMIFS, COUNTIFS), and data visualization using charts, PivotTables, PivotCharts, Slicers, and simple dashboards.',
+    },
+    image: '/images/certificates/bisa-ai-basic-excel.png',
+  },
 ];

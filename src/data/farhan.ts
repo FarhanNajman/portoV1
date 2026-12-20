@@ -193,8 +193,8 @@ export const certificatesList: CertificateItem[] = [
     title: 'Pathway Completion Certificate – Apply AI at Work',
     issuer: 'OpenAI Academy',
     description: {
-      id: 'Menyelesaikan program pembelajaran OpenAI Academy yang mencakup dasar-dasar AI, teknik prompting, pengembangan workflow berbasis AI, serta pemanfaatan AI Agent untuk meningkatkan efisiensi pekerjaan. Memahami evaluasi hasil AI dan penerapan pengawasan manusia dalam penggunaan AI.',
-      en: 'Completed the OpenAI Academy learning program covering AI fundamentals, prompting techniques, AI-based workflow development, and leveraging AI Agents to improve work efficiency, including AI output evaluation and human-in-the-loop oversight.',
+      id: 'Diberikan setelah menyelesaikan rangkaian pembelajaran Apply AI at Work Pathway di OpenAI Academy yang terdiri dari AI Foundations, Applied AI Foundations, serta Agents and Workflows — mencakup peningkatan produktivitas tugas harian, penyusunan rencana workflow yang dapat diulang, hingga praktik workflow berbantuan AI Agent untuk diterapkan dalam pekerjaan.',
+      en: 'Awarded upon completing the Apply AI at Work Pathway at OpenAI Academy covering AI Foundations, Applied AI Foundations, and Agents and Workflows—progressing from improving everyday tasks to building repeatable workflow plans and practicing agent-assisted workflows for future work.',
     },
     image: '/images/certificates/apply-ai-at-work.jpg',
   },

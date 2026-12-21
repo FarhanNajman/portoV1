@@ -301,7 +301,6 @@ const { lang } = Astro.props;
 
 <script>
   (function () {
-    const AUTH_KEY = 'fn_admin_auth_v1';
     const DATA_KEY = 'fn_admin_overrides_v1';
     const FB_KEY = 'fn_visitor_feedback_v1';
 
@@ -449,20 +448,23 @@ const { lang } = Astro.props;
       return escapeHtml(str);
     }
 
-    // Hash routing for #admin
-    function syncAdminRoute() {
+    // Hash routing for #admin (verified via server-side HttpOnly session cookie)
+    async function syncAdminRoute() {
       if (!portal) return;
       if (window.location.hash === '#admin') {
         portal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
-        const isAuthed = sessionStorage.getItem(AUTH_KEY) === '1';
-        if (isAuthed) {
-          showDashboard();
-        } else {
-          loginView?.classList.remove('hidden');
-          dashView?.classList.add('hidden');
-          logoutBtn?.classList.add('hidden');
-        }
+        try {
+          const res = await fetch('/api/admin-session', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (res.ok && data.authenticated) {
+            showDashboard();
+            return;
+          }
+        } catch {}
+        loginView?.classList.remove('hidden');
+        dashView?.classList.add('hidden');
+        logoutBtn?.classList.add('hidden');
       } else {
         portal.classList.add('hidden');
         document.body.style.overflow = '';
@@ -479,23 +481,45 @@ const { lang } = Astro.props;
     window.addEventListener('hashchange', syncAdminRoute);
     syncAdminRoute();
 
-    // Login handler
-    loginForm?.addEventListener('submit', (e) => {
+    // Server-side Login handler (no credentials stored in frontend code)
+    loginForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const user = document.getElementById('admin-user')?.value?.trim();
-      const pass = document.getElementById('admin-pass')?.value;
-      if (user === 'Pahan' && pass === 'FarhanNajman2217') {
-        sessionStorage.setItem(AUTH_KEY, '1');
-        loginErr?.classList.add('hidden');
-        loginForm.reset();
-        showDashboard();
-      } else {
-        loginErr?.classList.remove('hidden');
+      const username = document.getElementById('admin-user')?.value?.trim();
+      const password = document.getElementById('admin-pass')?.value;
+      if (loginErr) loginErr.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username, password }),
+        });
+        if (res.ok) {
+          loginForm.reset();
+          showDashboard();
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          if (loginErr) {
+            loginErr.textContent =
+              res.status === 503
+                ? 'ADMIN_USERNAME & ADMIN_PASSWORD belum diset di Vercel Environment Variables.'
+                : errData.error || 'Username atau password salah.';
+            loginErr.classList.remove('hidden');
+          }
+        }
+      } catch {
+        if (loginErr) {
+          loginErr.textContent = 'Gagal terhubung ke server autentikasi (/api/admin-login).';
+          loginErr.classList.remove('hidden');
+        }
       }
     });
 
-    logoutBtn?.addEventListener('click', () => {
-      sessionStorage.removeItem(AUTH_KEY);
+    logoutBtn?.addEventListener('click', async () => {
+      try {
+        await fetch('/api/admin-session', { method: 'DELETE', credentials: 'same-origin' });
+      } catch {}
       loginView?.classList.remove('hidden');
       dashView?.classList.add('hidden');
       logoutBtn?.classList.add('hidden');

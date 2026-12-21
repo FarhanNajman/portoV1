@@ -134,7 +134,17 @@ const { lang } = Astro.props;
             <input id="adm-proj-sem" type="text" required placeholder="Semester (mis: Semester 5)" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
           </div>
           <input id="adm-proj-tech" type="text" placeholder="Teknologi pisahkan koma (mis: Laravel, PHP, MySQL)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
-          <input id="adm-proj-img" type="text" placeholder="Path/URL Gambar (opsional, mis: /images/projects/hmjbi.png)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <div class="space-y-2 rounded-lg border border-white/10 bg-zinc-900/70 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="adm-proj-file" class="text-[11px] font-semibold text-zinc-300">Gambar Project (Upload dari perangkat atau isi path)</label>
+              <label for="adm-proj-file" class="cursor-pointer rounded-lg border border-white/20 bg-zinc-950 px-3 py-1 text-[11px] font-bold text-white hover:bg-zinc-800">
+                Pilih Gambar
+              </label>
+              <input id="adm-proj-file" type="file" accept="image/*" class="hidden" />
+            </div>
+            <input id="adm-proj-img" type="text" placeholder="Path/URL atau hasil upload otomatis muncul di sini" class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-zinc-300" />
+            <img id="adm-proj-preview" src="" alt="" class="hidden max-h-28 rounded-lg border border-white/15 object-contain" />
+          </div>
           <textarea id="adm-proj-desc" rows="2" required placeholder="Deskripsi singkat & detail project" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white"></textarea>
           <div class="flex gap-2">
             <button type="submit" class="cursor-pointer rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-zinc-950">Simpan Project</button>
@@ -160,7 +170,17 @@ const { lang } = Astro.props;
             <input id="adm-cert-title" type="text" required placeholder="Judul Sertifikat" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
             <input id="adm-cert-issuer" type="text" required placeholder="Penerbit (mis: BISA AI Academy)" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
           </div>
-          <input id="adm-cert-img" type="text" required placeholder="Path/URL Gambar (mis: /images/certificates/bisa-ai-laravel.png)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <div class="space-y-2 rounded-lg border border-white/10 bg-zinc-900/70 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="adm-cert-file" class="text-[11px] font-semibold text-zinc-300">Gambar Sertifikat (Upload dari perangkat atau isi path)</label>
+              <label for="adm-cert-file" class="cursor-pointer rounded-lg border border-white/20 bg-zinc-950 px-3 py-1 text-[11px] font-bold text-white hover:bg-zinc-800">
+                Pilih Gambar
+              </label>
+              <input id="adm-cert-file" type="file" accept="image/*" class="hidden" />
+            </div>
+            <input id="adm-cert-img" type="text" required placeholder="Path/URL atau hasil upload otomatis muncul di sini" class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-zinc-300" />
+            <img id="adm-cert-preview" src="" alt="" class="hidden max-h-28 rounded-lg border border-white/15 object-contain" />
+          </div>
           <textarea id="adm-cert-desc" rows="3" required placeholder="Deskripsi sertifikat" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white"></textarea>
           <div class="flex gap-2">
             <button type="submit" class="cursor-pointer rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-zinc-950">Simpan Sertifikat</button>
@@ -448,6 +468,75 @@ const { lang } = Astro.props;
       return escapeHtml(str);
     }
 
+    // Resize & compress uploaded image to WebP/JPEG data URL so localStorage stays fast and within quota
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak valid'));
+          img.onload = () => {
+            const maxW = 1200;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(String(reader.result));
+            ctx.drawImage(img, 0, 0, w, h);
+            let out = canvas.toDataURL('image/webp', 0.82);
+            if (!out.startsWith('data:image/webp')) {
+              out = canvas.toDataURL('image/jpeg', 0.82);
+            }
+            resolve(out);
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function bindImageUpload(fileInputId, urlInputId, previewId) {
+      const fileEl = document.getElementById(fileInputId);
+      const urlEl = document.getElementById(urlInputId);
+      const prevEl = document.getElementById(previewId);
+
+      function updatePreview(src) {
+        if (!prevEl) return;
+        if (src) {
+          prevEl.src = src;
+          prevEl.classList.remove('hidden');
+        } else {
+          prevEl.src = '';
+          prevEl.classList.add('hidden');
+        }
+      }
+
+      urlEl?.addEventListener('input', () => updatePreview(urlEl.value.trim()));
+      fileEl?.addEventListener('change', async () => {
+        const file = fileEl.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          if (urlEl) urlEl.value = dataUrl;
+          updatePreview(dataUrl);
+        } catch (err) {
+          alert(err?.message || 'Gagal memproses gambar.');
+        }
+      });
+
+      return updatePreview;
+    }
+
+    const setProjPreview = bindImageUpload('adm-proj-file', 'adm-proj-img', 'adm-proj-preview');
+    const setCertPreview = bindImageUpload('adm-cert-file', 'adm-cert-img', 'adm-cert-preview');
+
     // Hash routing for #admin (verified via server-side HttpOnly session cookie)
     async function syncAdminRoute() {
       if (!portal) return;
@@ -561,6 +650,7 @@ const { lang } = Astro.props;
             document.getElementById('adm-proj-sem').value = p.semester;
             document.getElementById('adm-proj-tech').value = (p.tech || []).join(', ');
             document.getElementById('adm-proj-img').value = p.image || '';
+            setProjPreview(p.image || '');
             document.getElementById('adm-proj-desc').value = p.desc;
           });
           row.querySelector('.adm-del-proj')?.addEventListener('click', () => {
@@ -586,6 +676,7 @@ const { lang } = Astro.props;
             document.getElementById('adm-cert-title').value = c.title;
             document.getElementById('adm-cert-issuer').value = c.issuer;
             document.getElementById('adm-cert-img').value = c.image;
+            setCertPreview(c.image || '');
             document.getElementById('adm-cert-desc').value = c.desc;
           });
           row.querySelector('.adm-del-cert')?.addEventListener('click', () => {
@@ -662,6 +753,7 @@ const { lang } = Astro.props;
     document.getElementById('adm-proj-new-btn')?.addEventListener('click', () => {
       document.getElementById('adm-proj-form')?.reset();
       document.getElementById('adm-proj-id').value = '';
+      setProjPreview('');
       document.getElementById('adm-proj-form')?.classList.remove('hidden');
     });
     document.getElementById('adm-proj-cancel')?.addEventListener('click', () => {
@@ -691,6 +783,7 @@ const { lang } = Astro.props;
     document.getElementById('adm-cert-new-btn')?.addEventListener('click', () => {
       document.getElementById('adm-cert-form')?.reset();
       document.getElementById('adm-cert-id').value = '';
+      setCertPreview('');
       document.getElementById('adm-cert-form')?.classList.remove('hidden');
     });
     document.getElementById('adm-cert-cancel')?.addEventListener('click', () => {

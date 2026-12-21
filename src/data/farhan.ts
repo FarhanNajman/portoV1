@@ -134,6 +134,7 @@ export const projectsList: ProjectItem[] = [
       en: 'A collaborative information system development project for HIMA Tekinfo built as part of Project Based Learning (PBL) in Semester 3 to support organizational information and activities.',
     },
     thumbnailType: 'himatekinfo',
+    image: '/images/projects/hima-tekinfo.jpg',
   },
   {
     id: 'reservasi-hotel',

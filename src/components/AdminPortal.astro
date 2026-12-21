@@ -1,0 +1,767 @@
+---
+import { certificatesList, farhanProfile, projectsList, skillGroups } from '../data/farhan';
+import type { Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<!-- ADMIN PORTAL OVERLAY (Triggered by #admin) -->
+<div
+  id="admin-portal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Admin Dashboard"
+  class="fixed inset-0 z-[70] hidden overflow-y-auto bg-zinc-950/95 p-4 text-zinc-100 backdrop-blur-md sm:p-8"
+>
+  <div class="mx-auto max-w-5xl">
+    <!-- Top Bar -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+      <div class="flex items-center gap-3">
+        <span class="font-mono-code rounded-lg border border-white/20 bg-white px-2.5 py-1 text-xs font-black text-zinc-950">
+          FN // ADMIN
+        </span>
+        <h2 class="glitch-title text-lg font-extrabold text-white sm:text-xl">
+          Portfolio Control Panel
+        </h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="admin-logout-btn"
+          type="button"
+          class="hidden cursor-pointer rounded-xl border border-white/20 bg-zinc-900 px-3.5 py-1.5 text-xs font-bold text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+        >
+          Logout
+        </button>
+        <a
+          id="admin-close-btn"
+          href="#home"
+          class="glitch-btn rounded-xl bg-white px-4 py-1.5 text-xs font-bold text-zinc-950"
+        >
+          ✕ Kembali ke Web
+        </a>
+      </div>
+    </div>
+
+    <!-- 1. LOGIN VIEW -->
+    <div id="admin-login-view" class="mx-auto mt-12 max-w-md rounded-2xl border border-white/15 bg-zinc-900/90 p-6 shadow-2xl sm:p-8">
+      <p class="font-mono-code text-xs uppercase tracking-widest text-zinc-400">Restricted Access</p>
+      <h3 class="glitch-title mt-1 text-2xl font-extrabold text-white">Login Admin</h3>
+      <p class="mt-1 text-xs text-zinc-400">Masukkan kredensial untuk mengelola konten website.</p>
+
+      <form id="admin-login-form" class="mt-6 space-y-4">
+        <div>
+          <label for="admin-user" class="mb-1 block text-xs font-bold text-zinc-300">Username</label>
+          <input
+            id="admin-user"
+            type="text"
+            required
+            autocomplete="username"
+            class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-2.5 text-sm text-white outline-none transition focus:border-white"
+          />
+        </div>
+        <div>
+          <label for="admin-pass" class="mb-1 block text-xs font-bold text-zinc-300">Password</label>
+          <input
+            id="admin-pass"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-2.5 text-sm text-white outline-none transition focus:border-white"
+          />
+        </div>
+        <p id="admin-login-error" class="hidden text-xs font-semibold text-rose-400">
+          Username atau password salah.
+        </p>
+        <button
+          type="submit"
+          class="glitch-btn w-full cursor-pointer rounded-xl bg-white px-5 py-3 text-sm font-bold text-zinc-950"
+        >
+          Masuk ke Dashboard
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. DASHBOARD VIEW (CRUD) -->
+    <div id="admin-dashboard-view" class="hidden space-y-6">
+      <!-- Info Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-zinc-900/70 px-4 py-3 text-xs text-zinc-300">
+        <span>Perubahan tersimpan otomatis di browser (<code class="font-mono-code text-white">localStorage</code>) dan langsung memperbarui tampilan web.</span>
+        <div class="flex items-center gap-2">
+          <button
+            id="admin-export-btn"
+            type="button"
+            class="cursor-pointer rounded-lg border border-white/20 bg-zinc-950 px-3 py-1.5 font-semibold text-white hover:bg-zinc-800"
+          >
+            Export JSON
+          </button>
+          <button
+            id="admin-reset-btn"
+            type="button"
+            class="cursor-pointer rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-1.5 font-semibold text-rose-300 hover:bg-rose-900/50"
+          >
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-admin-tab="projects" class="admin-tab-btn cursor-pointer rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-950">Projects</button>
+        <button type="button" data-admin-tab="certificates" class="admin-tab-btn cursor-pointer rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300">Certificates</button>
+        <button type="button" data-admin-tab="skills" class="admin-tab-btn cursor-pointer rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300">Skills</button>
+        <button type="button" data-admin-tab="profile" class="admin-tab-btn cursor-pointer rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300">Profile & Edu</button>
+        <button type="button" data-admin-tab="feedback" class="admin-tab-btn cursor-pointer rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300">Feedback</button>
+      </div>
+
+      <!-- TAB 1: PROJECTS CRUD -->
+      <div id="admin-panel-projects" class="admin-panel space-y-5 rounded-2xl border border-white/15 bg-zinc-900/70 p-5 sm:p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">Kelola Projects</h3>
+          <button id="adm-proj-new-btn" type="button" class="glitch-btn cursor-pointer rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-zinc-950">
+            + Tambah Project
+          </button>
+        </div>
+
+        <form id="adm-proj-form" class="hidden space-y-3 rounded-xl border border-white/15 bg-zinc-950 p-4">
+          <input type="hidden" id="adm-proj-id" />
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <input id="adm-proj-title" type="text" required placeholder="Nama Project" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+            <input id="adm-proj-cat" type="text" required placeholder="Kategori (mis: Personal Project)" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+            <input id="adm-proj-sem" type="text" required placeholder="Semester (mis: Semester 5)" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          </div>
+          <input id="adm-proj-tech" type="text" placeholder="Teknologi pisahkan koma (mis: Laravel, PHP, MySQL)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <input id="adm-proj-img" type="text" placeholder="Path/URL Gambar (opsional, mis: /images/projects/hmjbi.png)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <textarea id="adm-proj-desc" rows="2" required placeholder="Deskripsi singkat & detail project" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="cursor-pointer rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-zinc-950">Simpan Project</button>
+            <button id="adm-proj-cancel" type="button" class="cursor-pointer rounded-lg border border-white/15 px-4 py-1.5 text-xs text-zinc-300">Batal</button>
+          </div>
+        </form>
+
+        <div id="adm-proj-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 2: CERTIFICATES CRUD -->
+      <div id="admin-panel-certificates" class="admin-panel hidden space-y-5 rounded-2xl border border-white/15 bg-zinc-900/70 p-5 sm:p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">Kelola Certificates</h3>
+          <button id="adm-cert-new-btn" type="button" class="glitch-btn cursor-pointer rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-zinc-950">
+            + Tambah Sertifikat
+          </button>
+        </div>
+
+        <form id="adm-cert-form" class="hidden space-y-3 rounded-xl border border-white/15 bg-zinc-950 p-4">
+          <input type="hidden" id="adm-cert-id" />
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input id="adm-cert-title" type="text" required placeholder="Judul Sertifikat" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+            <input id="adm-cert-issuer" type="text" required placeholder="Penerbit (mis: BISA AI Academy)" class="rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          </div>
+          <input id="adm-cert-img" type="text" required placeholder="Path/URL Gambar (mis: /images/certificates/bisa-ai-laravel.png)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <textarea id="adm-cert-desc" rows="3" required placeholder="Deskripsi sertifikat" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="cursor-pointer rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-zinc-950">Simpan Sertifikat</button>
+            <button id="adm-cert-cancel" type="button" class="cursor-pointer rounded-lg border border-white/15 px-4 py-1.5 text-xs text-zinc-300">Batal</button>
+          </div>
+        </form>
+
+        <div id="adm-cert-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 3: SKILLS CRUD -->
+      <div id="admin-panel-skills" class="admin-panel hidden space-y-5 rounded-2xl border border-white/15 bg-zinc-900/70 p-5 sm:p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">Kelola Technical Skills</h3>
+          <button id="adm-skill-new-btn" type="button" class="glitch-btn cursor-pointer rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-zinc-950">
+            + Tambah Grup Skill
+          </button>
+        </div>
+
+        <form id="adm-skill-form" class="hidden space-y-3 rounded-xl border border-white/15 bg-zinc-950 p-4">
+          <input type="hidden" id="adm-skill-id" />
+          <input id="adm-skill-label" type="text" required placeholder="Nama Kategori (mis: Web Development)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <input id="adm-skill-items" type="text" required placeholder="Daftar skill pisahkan koma (mis: PHP, HTML, CSS)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <input id="adm-skill-note" type="text" placeholder="Catatan tambahan (opsional)" class="w-full rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white" />
+          <div class="flex gap-2">
+            <button type="submit" class="cursor-pointer rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-zinc-950">Simpan Skill</button>
+            <button id="adm-skill-cancel" type="button" class="cursor-pointer rounded-lg border border-white/15 px-4 py-1.5 text-xs text-zinc-300">Batal</button>
+          </div>
+        </form>
+
+        <div id="adm-skill-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 4: PROFILE & EDUCATION CRUD -->
+      <div id="admin-panel-profile" class="admin-panel hidden space-y-5 rounded-2xl border border-white/15 bg-zinc-900/70 p-5 sm:p-6">
+        <h3 class="text-base font-extrabold text-white">Edit Profile, Kontak & Pendidikan</h3>
+        <form id="adm-profile-form" class="space-y-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Nama Lengkap</label>
+              <input id="adm-prof-name" type="text" required class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Domisili</label>
+              <input id="adm-prof-loc" type="text" required class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Email</label>
+              <input id="adm-prof-email" type="email" required class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">GitHub URL</label>
+              <input id="adm-prof-github" type="url" required class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Instagram URL</label>
+              <input id="adm-prof-ig" type="url" class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">TikTok URL</label>
+              <input id="adm-prof-tt" type="url" class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Kampus</label>
+              <input id="adm-prof-inst" type="text" required class="w-full rounded-lg border border-white/15 bg-zinc-950 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-zinc-400">Program Studi & Semester / IPK</label>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="adm-prof-prog" type="text" required placeholder="Prodi" class="col-span-1 rounded-lg border border-white/15 bg-zinc-950 px-2 py-2 text-xs text-white" />
+                <input id="adm-prof-sem" type="text" required placeholder="Semester" class="col-span-1 rounded-lg border border-white/15 bg-zinc-950 px-2 py-2 text-xs text-white" />
+                <input id="adm-prof-gpa" type="text" required placeholder="IPK" class="col-span-1 rounded-lg border border-white/15 bg-zinc-950 px-2 py-2 text-xs text-white" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="glitch-btn cursor-pointer rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-zinc-950">
+            Simpan Profile
+          </button>
+          <span id="adm-prof-saved" class="ml-3 hidden text-xs font-semibold text-emerald-400">Tersimpan!</span>
+        </form>
+      </div>
+
+      <!-- TAB 5: VISITOR FEEDBACK MODERATION -->
+      <div id="admin-panel-feedback" class="admin-panel hidden space-y-4 rounded-2xl border border-white/15 bg-zinc-900/70 p-5 sm:p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">Moderasi Feedback Pengunjung</h3>
+          <button id="adm-fb-clear" type="button" class="cursor-pointer rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-950/40">
+            Hapus Semua Feedback
+          </button>
+        </div>
+        <div id="adm-fb-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script
+  id="admin-defaults-json"
+  type="application/json"
+  set:html={JSON.stringify({
+    lang,
+    profile: {
+      name: farhanProfile.name,
+      email: farhanProfile.email,
+      githubUrl: farhanProfile.githubUrl,
+      instagramUrl: farhanProfile.instagramUrl,
+      tiktokUrl: farhanProfile.tiktokUrl,
+      location: farhanProfile.location,
+      institution: farhanProfile.education.institution,
+      program: farhanProfile.education.program,
+      semester: farhanProfile.education.semester,
+      gpa: farhanProfile.education.gpa,
+    },
+    projects: projectsList.map((p) => ({
+      id: p.id,
+      title: p.title,
+      category: p.category[lang],
+      semester: p.semester,
+      desc: p.fullDesc[lang],
+      tech: p.tech || [],
+      image: p.image || '',
+    })),
+    certificates: certificatesList.map((c) => ({
+      id: c.id,
+      title: c.title,
+      issuer: c.issuer,
+      desc: c.description[lang],
+      image: c.image,
+    })),
+    skills: skillGroups.map((s) => ({
+      id: s.id,
+      label: s.label[lang],
+      items: s.items,
+      note: s.note ? s.note[lang] : '',
+    })),
+  })}
+/>
+
+<script>
+  (function () {
+    const AUTH_KEY = 'fn_admin_auth_v1';
+    const DATA_KEY = 'fn_admin_overrides_v1';
+    const FB_KEY = 'fn_visitor_feedback_v1';
+
+    const defaults = JSON.parse(document.getElementById('admin-defaults-json')?.textContent || '{}');
+    const portal = document.getElementById('admin-portal');
+    const loginView = document.getElementById('admin-login-view');
+    const dashView = document.getElementById('admin-dashboard-view');
+    const logoutBtn = document.getElementById('admin-logout-btn');
+    const loginForm = document.getElementById('admin-login-form');
+    const loginErr = document.getElementById('admin-login-error');
+
+    function getState() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return JSON.parse(JSON.stringify(defaults));
+    }
+
+    function saveState(state) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(state));
+      applyStateToPage(state);
+    }
+
+    // Apply overrides to live page DOM
+    function applyStateToPage(state) {
+      // Profile text updates
+      document.querySelectorAll('[data-bind="profile-name"]').forEach((el) => (el.textContent = state.profile.name));
+      document.querySelectorAll('[data-bind="profile-loc"]').forEach((el) => (el.textContent = state.profile.location));
+      document.querySelectorAll('[data-bind="profile-email"]').forEach((el) => {
+        el.textContent = state.profile.email;
+        if (el.tagName === 'A') el.setAttribute('href', `mailto:${state.profile.email}`);
+      });
+      document.querySelectorAll('[data-bind="profile-github"]').forEach((el) => {
+        if (el.tagName === 'A') el.setAttribute('href', state.profile.githubUrl);
+      });
+      document.querySelectorAll('[data-bind="profile-ig"]').forEach((el) => {
+        if (el.tagName === 'A' && state.profile.instagramUrl) el.setAttribute('href', state.profile.instagramUrl);
+      });
+      document.querySelectorAll('[data-bind="profile-tt"]').forEach((el) => {
+        if (el.tagName === 'A' && state.profile.tiktokUrl) el.setAttribute('href', state.profile.tiktokUrl);
+      });
+      document.querySelectorAll('[data-bind="edu-inst"]').forEach((el) => (el.textContent = state.profile.institution));
+      document.querySelectorAll('[data-bind="edu-prog"]').forEach((el) => (el.textContent = state.profile.program));
+      document.querySelectorAll('[data-bind="edu-sem"]').forEach((el) => (el.textContent = state.profile.semester));
+      document.querySelectorAll('[data-bind="edu-gpa"]').forEach((el) => (el.textContent = state.profile.gpa));
+
+      // Folder counts
+      const projCountEl = document.getElementById('folder-proj-count');
+      const certCountEl = document.getElementById('folder-cert-count');
+      const skillCountEl = document.getElementById('folder-skill-count');
+      if (projCountEl) projCountEl.textContent = String(state.projects.length);
+      if (certCountEl) certCountEl.textContent = String(state.certificates.length);
+      if (skillCountEl) skillCountEl.textContent = String(state.skills.length);
+
+      // Only re-render grids if overrides exist in localStorage
+      if (!localStorage.getItem(DATA_KEY)) return;
+
+      const skillsGrid = document.getElementById('skills-grid');
+      if (skillsGrid) {
+        skillsGrid.innerHTML = '';
+        state.skills.forEach((g) => {
+          const card = document.createElement('div');
+          card.className = `glitch-card reveal-up is-visible flex flex-col justify-between rounded-2xl border border-white/15 bg-zinc-900/80 p-6 backdrop-blur-xs ${
+            g.id === 'ai' ? 'md:col-span-2 lg:col-span-2' : ''
+          }`;
+          const pills = g.items
+            .map((s) => `<span class="rounded-xl border border-white/15 bg-zinc-950 px-3 py-1.5 text-sm font-medium text-zinc-100">${escapeHtml(s)}</span>`)
+            .join('');
+          const noteHtml = g.note
+            ? `<p class="mt-4 border-t border-white/10 pt-3.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">${escapeHtml(g.note)}</p>`
+            : '';
+          card.innerHTML = `<div><h4 class="font-mono-code text-xs font-semibold uppercase tracking-wider text-zinc-300">${escapeHtml(g.label)}</h4><div class="mt-4 flex flex-wrap gap-2">${pills}</div></div>${noteHtml}`;
+          skillsGrid.appendChild(card);
+        });
+      }
+
+      const projGrid = document.getElementById('projects-grid');
+      if (projGrid) {
+        projGrid.innerHTML = '';
+        state.projects.forEach((p) => {
+          const art = document.createElement('article');
+          art.className = 'glitch-card reveal-up is-visible group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm';
+          const imgHtml = p.image
+            ? `<button type="button" data-full-image="${escapeAttr(p.image)}" data-full-title="${escapeAttr(p.title)}" class="open-full-image-btn group/img relative block h-52 w-full cursor-zoom-in overflow-hidden bg-zinc-950 text-left"><img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.title)}" class="h-full w-full object-cover object-top transition duration-300 group-hover/img:scale-[1.03]" /></button>`
+            : `<div class="flex h-52 w-full items-center justify-center bg-zinc-900 p-6 text-white"><span class="font-editorial text-2xl">${escapeHtml(p.title)}</span></div>`;
+          const techHtml =
+            p.tech && p.tech.length
+              ? `<div class="mt-4 flex flex-wrap gap-1.5">${p.tech
+                  .map((t) => `<span class="font-mono-code rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-800">${escapeHtml(t)}</span>`)
+                  .join('')}</div>`
+              : '';
+          art.innerHTML = `<div><div class="overflow-hidden border-b border-zinc-200">${imgHtml}</div><div class="p-6"><div class="flex flex-wrap items-center gap-2"><span class="font-mono-code rounded-md bg-zinc-950 px-2.5 py-0.5 text-[11px] font-semibold text-white">${escapeHtml(p.category)}</span><span class="font-mono-code text-[11px] text-zinc-500">${escapeHtml(p.semester)}</span></div><h3 class="mt-3 text-xl font-extrabold text-zinc-950">${escapeHtml(p.title)}</h3><p class="mt-2 text-sm leading-relaxed text-zinc-600">${escapeHtml(p.desc)}</p>${techHtml}</div></div><div class="border-t border-zinc-100 px-6 py-4"><button type="button" data-open-dynamic="${escapeAttr(p.id)}" data-kind="project" class="glitch-text-fast inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-xs font-extrabold tracking-wide text-zinc-950"><span>Lihat Detail →</span></button></div>`;
+          projGrid.appendChild(art);
+        });
+      }
+
+      const certGrid = document.getElementById('certificates-grid');
+      if (certGrid) {
+        certGrid.innerHTML = '';
+        state.certificates.forEach((c) => {
+          const art = document.createElement('article');
+          art.className = 'glitch-card cert-glitch-card reveal-up is-visible group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm';
+          art.innerHTML = `<div><button type="button" data-full-image="${escapeAttr(c.image)}" data-full-title="${escapeAttr(c.title)}" class="open-full-image-btn group/cert relative block h-60 w-full cursor-zoom-in overflow-hidden border-b border-zinc-200 bg-zinc-950 text-left"><img src="${escapeAttr(c.image)}" alt="${escapeAttr(c.title)}" class="h-full w-full object-cover object-top transition duration-300 group-hover/cert:scale-[1.02]" /></button><div class="p-6"><span class="font-mono-code rounded-md bg-zinc-950 px-2.5 py-0.5 text-[11px] font-semibold text-white">${escapeHtml(c.issuer)}</span><h4 class="mt-3 text-lg font-extrabold text-zinc-950 sm:text-xl">${escapeHtml(c.title)}</h4><p class="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-600">${escapeHtml(c.desc)}</p></div></div><div class="border-t border-zinc-100 px-6 py-4"><button type="button" data-open-dynamic="${escapeAttr(c.id)}" data-kind="cert" class="glitch-text-fast inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-xs font-extrabold tracking-wide text-zinc-950"><span>Lihat Detail →</span></button></div>`;
+          certGrid.appendChild(art);
+        });
+      }
+
+      // Bind dynamic modal & lightbox triggers
+      document.querySelectorAll('[data-open-dynamic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-open-dynamic');
+          const kind = btn.getAttribute('data-kind');
+          const item = kind === 'cert' ? state.certificates.find((x) => x.id === id) : state.projects.find((x) => x.id === id);
+          if (!item) return;
+          if (window.__openPortfolioModal) {
+            window.__openPortfolioModal({
+              title: item.title,
+              meta: kind === 'cert' ? `${item.issuer} • Certificate` : `${item.category} • ${item.semester}`,
+              desc: item.desc,
+              tech: item.tech || null,
+              image: item.image || null,
+            });
+          }
+        });
+      });
+
+      document.querySelectorAll('.open-full-image-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.getAttribute('data-full-image');
+          const title = btn.getAttribute('data-full-title') || '';
+          if (src && window.__openLightbox) window.__openLightbox(src, title);
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Hash routing for #admin
+    function syncAdminRoute() {
+      if (!portal) return;
+      if (window.location.hash === '#admin') {
+        portal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        const isAuthed = sessionStorage.getItem(AUTH_KEY) === '1';
+        if (isAuthed) {
+          showDashboard();
+        } else {
+          loginView?.classList.remove('hidden');
+          dashView?.classList.add('hidden');
+          logoutBtn?.classList.add('hidden');
+        }
+      } else {
+        portal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function showDashboard() {
+      loginView?.classList.add('hidden');
+      dashView?.classList.remove('hidden');
+      logoutBtn?.classList.remove('hidden');
+      renderAdminLists();
+    }
+
+    window.addEventListener('hashchange', syncAdminRoute);
+    syncAdminRoute();
+
+    // Login handler
+    loginForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('admin-user')?.value?.trim();
+      const pass = document.getElementById('admin-pass')?.value;
+      if (user === 'Pahan' && pass === 'FarhanNajman2217') {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        loginErr?.classList.add('hidden');
+        loginForm.reset();
+        showDashboard();
+      } else {
+        loginErr?.classList.remove('hidden');
+      }
+    });
+
+    logoutBtn?.addEventListener('click', () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      loginView?.classList.remove('hidden');
+      dashView?.classList.add('hidden');
+      logoutBtn?.classList.add('hidden');
+    });
+
+    // Admin Tab Switching
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-admin-tab');
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-admin-tab') === tab;
+          b.className = active
+            ? 'admin-tab-btn cursor-pointer rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-950'
+            : 'admin-tab-btn cursor-pointer rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300';
+        });
+        document.querySelectorAll('.admin-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `admin-panel-${tab}`);
+        });
+      });
+    });
+
+    // Render Admin CRUD Lists
+    function renderAdminLists() {
+      const state = getState();
+
+      // 1. Projects list
+      const projListEl = document.getElementById('adm-proj-list');
+      if (projListEl) {
+        projListEl.innerHTML = '';
+        state.projects.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950 px-4 py-3';
+          row.innerHTML = `<div><p class="text-sm font-bold text-white">${escapeHtml(p.title)}</p><p class="text-xs text-zinc-400">${escapeHtml(p.category)} • ${escapeHtml(p.semester)}</p></div><div class="flex gap-2"><button type="button" class="adm-edit-proj cursor-pointer rounded-lg border border-white/20 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-800">Edit</button><button type="button" class="adm-del-proj cursor-pointer rounded-lg border border-rose-500/40 px-3 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-950/40">Hapus</button></div>`;
+          row.querySelector('.adm-edit-proj')?.addEventListener('click', () => {
+            document.getElementById('adm-proj-form')?.classList.remove('hidden');
+            document.getElementById('adm-proj-id').value = p.id;
+            document.getElementById('adm-proj-title').value = p.title;
+            document.getElementById('adm-proj-cat').value = p.category;
+            document.getElementById('adm-proj-sem').value = p.semester;
+            document.getElementById('adm-proj-tech').value = (p.tech || []).join(', ');
+            document.getElementById('adm-proj-img').value = p.image || '';
+            document.getElementById('adm-proj-desc').value = p.desc;
+          });
+          row.querySelector('.adm-del-proj')?.addEventListener('click', () => {
+            state.projects = state.projects.filter((x) => x.id !== p.id);
+            saveState(state);
+            renderAdminLists();
+          });
+          projListEl.appendChild(row);
+        });
+      }
+
+      // 2. Certificates list
+      const certListEl = document.getElementById('adm-cert-list');
+      if (certListEl) {
+        certListEl.innerHTML = '';
+        state.certificates.forEach((c) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950 px-4 py-3';
+          row.innerHTML = `<div><p class="text-sm font-bold text-white">${escapeHtml(c.title)}</p><p class="text-xs text-zinc-400">${escapeHtml(c.issuer)}</p></div><div class="flex gap-2"><button type="button" class="adm-edit-cert cursor-pointer rounded-lg border border-white/20 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-800">Edit</button><button type="button" class="adm-del-cert cursor-pointer rounded-lg border border-rose-500/40 px-3 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-950/40">Hapus</button></div>`;
+          row.querySelector('.adm-edit-cert')?.addEventListener('click', () => {
+            document.getElementById('adm-cert-form')?.classList.remove('hidden');
+            document.getElementById('adm-cert-id').value = c.id;
+            document.getElementById('adm-cert-title').value = c.title;
+            document.getElementById('adm-cert-issuer').value = c.issuer;
+            document.getElementById('adm-cert-img').value = c.image;
+            document.getElementById('adm-cert-desc').value = c.desc;
+          });
+          row.querySelector('.adm-del-cert')?.addEventListener('click', () => {
+            state.certificates = state.certificates.filter((x) => x.id !== c.id);
+            saveState(state);
+            renderAdminLists();
+          });
+          certListEl.appendChild(row);
+        });
+      }
+
+      // 3. Skills list
+      const skillListEl = document.getElementById('adm-skill-list');
+      if (skillListEl) {
+        skillListEl.innerHTML = '';
+        state.skills.forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-zinc-950 px-4 py-3';
+          row.innerHTML = `<div><p class="text-sm font-bold text-white">${escapeHtml(s.label)}</p><p class="text-xs text-zinc-400">${escapeHtml(s.items.join(', '))}</p></div><div class="flex gap-2"><button type="button" class="adm-edit-skill cursor-pointer rounded-lg border border-white/20 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-800">Edit</button><button type="button" class="adm-del-skill cursor-pointer rounded-lg border border-rose-500/40 px-3 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-950/40">Hapus</button></div>`;
+          row.querySelector('.adm-edit-skill')?.addEventListener('click', () => {
+            document.getElementById('adm-skill-form')?.classList.remove('hidden');
+            document.getElementById('adm-skill-id').value = s.id;
+            document.getElementById('adm-skill-label').value = s.label;
+            document.getElementById('adm-skill-items').value = s.items.join(', ');
+            document.getElementById('adm-skill-note').value = s.note || '';
+          });
+          row.querySelector('.adm-del-skill')?.addEventListener('click', () => {
+            state.skills = state.skills.filter((x) => x.id !== s.id);
+            saveState(state);
+            renderAdminLists();
+          });
+          skillListEl.appendChild(row);
+        });
+      }
+
+      // 4. Profile fields
+      document.getElementById('adm-prof-name').value = state.profile.name;
+      document.getElementById('adm-prof-loc').value = state.profile.location;
+      document.getElementById('adm-prof-email').value = state.profile.email;
+      document.getElementById('adm-prof-github').value = state.profile.githubUrl;
+      document.getElementById('adm-prof-ig').value = state.profile.instagramUrl || '';
+      document.getElementById('adm-prof-tt').value = state.profile.tiktokUrl || '';
+      document.getElementById('adm-prof-inst').value = state.profile.institution;
+      document.getElementById('adm-prof-prog').value = state.profile.program;
+      document.getElementById('adm-prof-sem').value = state.profile.semester;
+      document.getElementById('adm-prof-gpa').value = state.profile.gpa;
+
+      // 5. Feedback moderation list
+      const fbListEl = document.getElementById('adm-fb-list');
+      if (fbListEl) {
+        fbListEl.innerHTML = '';
+        let fbs = [];
+        try { fbs = JSON.parse(localStorage.getItem(FB_KEY) || '[]'); } catch {}
+        if (!fbs.length) {
+          fbListEl.innerHTML = '<p class="text-xs text-zinc-400">Belum ada feedback pengunjung.</p>';
+        } else {
+          fbs.forEach((f, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-zinc-950 px-4 py-3';
+            row.innerHTML = `<div><p class="text-xs font-bold text-white">${escapeHtml(f.name)} <span class="font-normal text-zinc-500">• ${escapeHtml(f.date)}</span></p><p class="mt-1 text-xs text-zinc-300">${escapeHtml(f.message)}</p></div><button type="button" class="adm-del-fb cursor-pointer rounded-lg border border-rose-500/40 px-2.5 py-1 text-xs font-semibold text-rose-300">Hapus</button>`;
+            row.querySelector('.adm-del-fb')?.addEventListener('click', () => {
+              fbs.splice(idx, 1);
+              localStorage.setItem(FB_KEY, JSON.stringify(fbs));
+              renderAdminLists();
+              window.dispatchEvent(new CustomEvent('fn-feedback-updated'));
+            });
+            fbListEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    // Form submit handlers
+    document.getElementById('adm-proj-new-btn')?.addEventListener('click', () => {
+      document.getElementById('adm-proj-form')?.reset();
+      document.getElementById('adm-proj-id').value = '';
+      document.getElementById('adm-proj-form')?.classList.remove('hidden');
+    });
+    document.getElementById('adm-proj-cancel')?.addEventListener('click', () => {
+      document.getElementById('adm-proj-form')?.classList.add('hidden');
+    });
+    document.getElementById('adm-proj-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      const id = document.getElementById('adm-proj-id').value || `proj-${Date.now()}`;
+      const item = {
+        id,
+        title: document.getElementById('adm-proj-title').value.trim(),
+        category: document.getElementById('adm-proj-cat').value.trim(),
+        semester: document.getElementById('adm-proj-sem').value.trim(),
+        tech: document.getElementById('adm-proj-tech').value.split(',').map((s) => s.trim()).filter(Boolean),
+        image: document.getElementById('adm-proj-img').value.trim(),
+        desc: document.getElementById('adm-proj-desc').value.trim(),
+      };
+      const idx = state.projects.findIndex((x) => x.id === id);
+      if (idx >= 0) state.projects[idx] = item;
+      else state.projects.push(item);
+      saveState(state);
+      document.getElementById('adm-proj-form')?.classList.add('hidden');
+      renderAdminLists();
+    });
+
+    document.getElementById('adm-cert-new-btn')?.addEventListener('click', () => {
+      document.getElementById('adm-cert-form')?.reset();
+      document.getElementById('adm-cert-id').value = '';
+      document.getElementById('adm-cert-form')?.classList.remove('hidden');
+    });
+    document.getElementById('adm-cert-cancel')?.addEventListener('click', () => {
+      document.getElementById('adm-cert-form')?.classList.add('hidden');
+    });
+    document.getElementById('adm-cert-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      const id = document.getElementById('adm-cert-id').value || `cert-${Date.now()}`;
+      const item = {
+        id,
+        title: document.getElementById('adm-cert-title').value.trim(),
+        issuer: document.getElementById('adm-cert-issuer').value.trim(),
+        image: document.getElementById('adm-cert-img').value.trim(),
+        desc: document.getElementById('adm-cert-desc').value.trim(),
+      };
+      const idx = state.certificates.findIndex((x) => x.id === id);
+      if (idx >= 0) state.certificates[idx] = item;
+      else state.certificates.push(item);
+      saveState(state);
+      document.getElementById('adm-cert-form')?.classList.add('hidden');
+      renderAdminLists();
+    });
+
+    document.getElementById('adm-skill-new-btn')?.addEventListener('click', () => {
+      document.getElementById('adm-skill-form')?.reset();
+      document.getElementById('adm-skill-id').value = '';
+      document.getElementById('adm-skill-form')?.classList.remove('hidden');
+    });
+    document.getElementById('adm-skill-cancel')?.addEventListener('click', () => {
+      document.getElementById('adm-skill-form')?.classList.add('hidden');
+    });
+    document.getElementById('adm-skill-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      const id = document.getElementById('adm-skill-id').value || `skill-${Date.now()}`;
+      const item = {
+        id,
+        label: document.getElementById('adm-skill-label').value.trim(),
+        items: document.getElementById('adm-skill-items').value.split(',').map((s) => s.trim()).filter(Boolean),
+        note: document.getElementById('adm-skill-note').value.trim(),
+      };
+      const idx = state.skills.findIndex((x) => x.id === id);
+      if (idx >= 0) state.skills[idx] = item;
+      else state.skills.push(item);
+      saveState(state);
+      document.getElementById('adm-skill-form')?.classList.add('hidden');
+      renderAdminLists();
+    });
+
+    document.getElementById('adm-profile-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      state.profile = {
+        name: document.getElementById('adm-prof-name').value.trim(),
+        location: document.getElementById('adm-prof-loc').value.trim(),
+        email: document.getElementById('adm-prof-email').value.trim(),
+        githubUrl: document.getElementById('adm-prof-github').value.trim(),
+        instagramUrl: document.getElementById('adm-prof-ig').value.trim(),
+        tiktokUrl: document.getElementById('adm-prof-tt').value.trim(),
+        institution: document.getElementById('adm-prof-inst').value.trim(),
+        program: document.getElementById('adm-prof-prog').value.trim(),
+        semester: document.getElementById('adm-prof-sem').value.trim(),
+        gpa: document.getElementById('adm-prof-gpa').value.trim(),
+      };
+      saveState(state);
+      const savedBadge = document.getElementById('adm-prof-saved');
+      savedBadge?.classList.remove('hidden');
+      setTimeout(() => savedBadge?.classList.add('hidden'), 2000);
+    });
+
+    document.getElementById('adm-fb-clear')?.addEventListener('click', () => {
+      localStorage.removeItem(FB_KEY);
+      renderAdminLists();
+      window.dispatchEvent(new CustomEvent('fn-feedback-updated'));
+    });
+
+    document.getElementById('admin-reset-btn')?.addEventListener('click', () => {
+      localStorage.removeItem(DATA_KEY);
+      window.location.reload();
+    });
+
+    document.getElementById('admin-export-btn')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(getState(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'portfolio-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Apply any saved overrides on initial load
+    if (localStorage.getItem(DATA_KEY)) {
+      applyStateToPage(getState());
+    }
+  })();
+</script>

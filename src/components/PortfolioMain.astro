@@ -1,5 +1,6 @@
 ---
 import ProjectThumbnail from './ProjectThumbnail.astro';
+import AdminPortal from './AdminPortal.astro';
 import { translations, type Lang } from '../i18n/translations';
 import { certificatesList, farhanProfile, projectsList, skillGroups } from '../data/farhan';
 
@@ -263,14 +264,14 @@ const year = new Date().getFullYear();
                   class="h-11 w-11 shrink-0 object-contain"
                 />
                 <div>
-                  <p class="text-xs font-medium text-zinc-400">{farhanProfile.education.institution}</p>
-                  <h4 class="text-base font-bold text-white">{farhanProfile.education.program}</h4>
+                  <p class="text-xs font-medium text-zinc-400" data-bind="edu-inst">{farhanProfile.education.institution}</p>
+                  <h4 class="text-base font-bold text-white" data-bind="edu-prog">{farhanProfile.education.program}</h4>
                   <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-                    <span class="rounded-full border border-white/10 bg-zinc-800 px-2.5 py-0.5 font-medium">
+                    <span class="rounded-full border border-white/10 bg-zinc-800 px-2.5 py-0.5 font-medium" data-bind="edu-sem">
                       {farhanProfile.education.semester}
                     </span>
                     <span class="rounded-full bg-white px-2.5 py-0.5 font-bold text-zinc-950">
-                      {t.education.gpaLabel}: {farhanProfile.education.gpa}
+                      {t.education.gpaLabel}: <span data-bind="edu-gpa">{farhanProfile.education.gpa}</span>
                     </span>
                   </div>
                 </div>
@@ -334,7 +335,7 @@ const year = new Date().getFullYear();
         </p>
       </div>
 
-      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div id="skills-grid" class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {
           skillGroups.map((group) => (
             <div
@@ -381,7 +382,7 @@ const year = new Date().getFullYear();
           </div>
           <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
             <div>
-              <p class="text-2xl font-black text-white">{projectsList.length}</p>
+              <p id="folder-proj-count" class="text-2xl font-black text-white">{projectsList.length}</p>
               <p class="text-xs font-medium text-zinc-400">Projects</p>
             </div>
             <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
@@ -403,7 +404,7 @@ const year = new Date().getFullYear();
           </div>
           <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
             <div>
-              <p class="text-2xl font-black text-white">{certificatesList.length}</p>
+              <p id="folder-cert-count" class="text-2xl font-black text-white">{certificatesList.length}</p>
               <p class="text-xs font-medium text-zinc-400">Certificates</p>
             </div>
             <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
@@ -425,7 +426,7 @@ const year = new Date().getFullYear();
           </div>
           <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
             <div>
-              <p class="text-2xl font-black text-white">{skillGroups.length}</p>
+              <p id="folder-skill-count" class="text-2xl font-black text-white">{skillGroups.length}</p>
               <p class="text-xs font-medium text-zinc-400">Skill Groups</p>
             </div>
             <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
@@ -470,7 +471,7 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="mx-auto mt-12 max-w-6xl px-5 sm:px-8">
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div id="projects-grid" class="grid grid-cols-1 gap-6 md:grid-cols-2">
       {
         projectsList.map((project) => (
           <article class="glitch-card reveal-up group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -540,7 +541,7 @@ const year = new Date().getFullYear();
         </p>
       </div>
 
-      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div id="certificates-grid" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         {
           certificatesList.map((cert) => (
             <article class="glitch-card cert-glitch-card reveal-up group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -612,7 +613,7 @@ const year = new Date().getFullYear();
             <div>
               <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.emailLabel}</dt>
               <dd class="mt-0.5 font-semibold text-zinc-950">
-                <a href={`mailto:${farhanProfile.email}`} class="hover:underline">
+                <a data-bind="profile-email" href={`mailto:${farhanProfile.email}`} class="hover:underline">
                   {farhanProfile.email}
                 </a>
               </dd>
@@ -620,14 +621,14 @@ const year = new Date().getFullYear();
             <div>
               <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.githubLabel}</dt>
               <dd class="mt-0.5 font-semibold text-zinc-950">
-                <a href={farhanProfile.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                <a data-bind="profile-github" href={farhanProfile.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:underline">
                   {farhanProfile.githubHandle}
                 </a>
               </dd>
             </div>
             <div>
               <dt class="font-mono-code text-xs uppercase tracking-wider text-zinc-400">{t.contact.locationLabel}</dt>
-              <dd class="mt-0.5 font-semibold text-zinc-950">{farhanProfile.location}</dd>
+              <dd data-bind="profile-loc" class="mt-0.5 font-semibold text-zinc-950">{farhanProfile.location}</dd>
             </div>
           </dl>
 
@@ -727,6 +728,7 @@ const year = new Date().getFullYear();
       <!-- Social Logos below footer menu -->
       <div class="mt-5 flex items-center justify-center gap-3 sm:justify-end">
         <a
+          data-bind="profile-ig"
           href={farhanProfile.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -741,6 +743,7 @@ const year = new Date().getFullYear();
           </svg>
         </a>
         <a
+          data-bind="profile-tt"
           href={farhanProfile.tiktokUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -859,6 +862,8 @@ const year = new Date().getFullYear();
     class="max-h-[85vh] max-w-[94vw] rounded-xl border border-white/15 object-contain shadow-2xl"
   />
 </div>
+
+<AdminPortal lang={lang} />
 
 <script
   id="projects-data-json"
@@ -1007,6 +1012,11 @@ const year = new Date().getFullYear();
 
   function openProjectModal(projectId) {
     const p = projectsData.find((item) => item.id === projectId);
+    if (!p) return;
+    openModalWithData(p);
+  }
+
+  function openModalWithData(p) {
     if (!p || !modal) return;
 
     document.getElementById('pm-meta').textContent = p.meta;
@@ -1195,11 +1205,25 @@ const year = new Date().getFullYear();
     fbCount.textContent = String(count);
   }
 
+  window.__openPortfolioModal = openModalWithData;
+  window.__openLightbox = openLightbox;
+
   try {
     const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
     saved.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
     updateFeedbackCount();
   } catch {}
+
+  window.addEventListener('fn-feedback-updated', () => {
+    if (!fbList) return;
+    fbList.querySelectorAll('div.rounded-xl').forEach((el) => el.remove());
+    try {
+      const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
+      if (!saved.length && fbEmpty) fbEmpty.classList.remove('hidden');
+      saved.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
+    } catch {}
+    updateFeedbackCount();
+  });
 
   fbForm?.addEventListener('submit', (e) => {
     e.preventDefault();

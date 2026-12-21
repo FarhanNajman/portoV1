@@ -366,21 +366,45 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <!-- 4 Interactive Monochrome 3D Folder Cards -->
-    <div class="reveal-up mt-20 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-      <a href="#projects" class="folder-card group relative mt-4 block text-left">
+    <!-- 2 Interactive Monochrome 3D Book-Opening Folder Cards (Projects & Certificates) -->
+    <div class="reveal-up mx-auto mt-20 grid max-w-3xl grid-cols-1 gap-8 sm:grid-cols-2">
+      <!-- Projects Book-Folder Card -->
+      <a href="#projects" class="folder-card group relative mt-6 block text-left">
         <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
-        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
-          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
+        <div class="glitch-card relative h-44 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-4 shadow-2xl">
+          <!-- Opening Book Pages (Projects Preview) -->
+          <div class="book-pages-wrap pointer-events-none absolute inset-x-3 top-2 z-10 grid grid-cols-2 gap-1.5">
+            <div class="book-page-left rounded-l-xl border border-white/20 bg-zinc-950 p-2 shadow-2xl">
+              <div class="grid grid-cols-1 gap-1.5">
+                {projectsList.slice(0, 2).map((p) => (
+                  <div class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 p-1">
+                    {p.image ? (
+                      <img src={p.image} alt="" class="h-7 w-9 shrink-0 rounded object-cover" />
+                    ) : (
+                      <div class="h-7 w-9 shrink-0 rounded bg-zinc-800"></div>
+                    )}
+                    <span class="truncate text-[9px] font-bold text-zinc-200">{p.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="book-page-right rounded-r-xl border border-white/20 bg-zinc-950 p-2 shadow-2xl">
+              <div class="grid grid-cols-1 gap-1.5">
+                {projectsList.slice(2, 4).map((p) => (
+                  <div class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 p-1">
+                    {p.image ? (
+                      <img src={p.image} alt="" class="h-7 w-9 shrink-0 rounded object-cover" />
+                    ) : (
+                      <div class="h-7 w-9 shrink-0 rounded bg-zinc-800"></div>
+                    )}
+                    <span class="truncate text-[9px] font-bold text-zinc-200">{p.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-white p-2.5 shadow-lg">
-            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
-          </div>
-          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
+
+          <div class="book-cover-front absolute inset-x-0 bottom-0 z-20 flex h-28 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
             <div>
               <p id="folder-proj-count" class="text-2xl font-black text-white">{projectsList.length}</p>
               <p class="text-xs font-medium text-zinc-400">Projects</p>
@@ -390,66 +414,38 @@ const year = new Date().getFullYear();
         </div>
       </a>
 
-      <a href="#certificates" class="folder-card group relative mt-4 block text-left">
+      <!-- Certificates Book-Folder Card -->
+      <a href="#certificates" class="folder-card group relative mt-6 block text-left">
         <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
-        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
-          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
+        <div class="glitch-card relative h-44 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-4 shadow-2xl">
+          <!-- Opening Book Pages (Certificates Preview) -->
+          <div class="book-pages-wrap pointer-events-none absolute inset-x-3 top-2 z-10 grid grid-cols-2 gap-1.5">
+            <div class="book-page-left rounded-l-xl border border-white/20 bg-zinc-950 p-2 shadow-2xl">
+              <div class="grid grid-cols-1 gap-1.5">
+                {certificatesList.slice(0, 2).map((c) => (
+                  <div class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 p-1">
+                    <img src={c.image} alt="" class="h-7 w-9 shrink-0 rounded object-cover" />
+                    <span class="truncate text-[9px] font-bold text-zinc-200">{c.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="book-page-right rounded-r-xl border border-white/20 bg-zinc-950 p-2 shadow-2xl">
+              <div class="grid grid-cols-1 gap-1.5">
+                {certificatesList.slice(2, 4).map((c) => (
+                  <div class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 p-1">
+                    <img src={c.image} alt="" class="h-7 w-9 shrink-0 rounded object-cover" />
+                    <span class="truncate text-[9px] font-bold text-zinc-200">{c.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-zinc-100 p-2.5 shadow-lg">
-            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
-          </div>
-          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
+
+          <div class="book-cover-front absolute inset-x-0 bottom-0 z-20 flex h-28 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
             <div>
               <p id="folder-cert-count" class="text-2xl font-black text-white">{certificatesList.length}</p>
               <p class="text-xs font-medium text-zinc-400">Certificates</p>
-            </div>
-            <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#skills" class="folder-card group relative mt-4 block text-left">
-        <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
-        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
-          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-zinc-200 p-2.5 shadow-lg">
-            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
-          </div>
-          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
-            <div>
-              <p id="folder-skill-count" class="text-2xl font-black text-white">{skillGroups.length}</p>
-              <p class="text-xs font-medium text-zinc-400">Skill Groups</p>
-            </div>
-            <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="#education" class="folder-card group relative mt-4 block text-left">
-        <div class="h-5 w-24 rounded-t-xl border-x border-t border-white/15 bg-zinc-800"></div>
-        <div class="glitch-card relative h-40 rounded-b-2xl rounded-tr-2xl border border-white/15 bg-zinc-900 p-5 shadow-2xl">
-          <div class="folder-paper-1 absolute left-6 right-16 top-3 h-20 rounded-xl border border-white/20 bg-zinc-800 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="folder-paper-2 absolute left-10 right-10 top-2 h-20 rounded-xl border border-black/15 bg-white p-2.5 shadow-lg">
-            <div class="h-2 w-12 rounded bg-zinc-900/70"></div>
-          </div>
-          <div class="folder-paper-3 absolute left-14 right-6 top-3 h-20 rounded-xl border border-white/20 bg-zinc-700 p-2.5 shadow-lg">
-            <div class="h-2 w-10 rounded bg-white/40"></div>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 flex h-24 items-end justify-between rounded-2xl border-t border-white/20 bg-zinc-950/95 p-5 backdrop-blur-md">
-            <div>
-              <p class="text-2xl font-black text-white">{farhanProfile.education.gpa}</p>
-              <p class="text-xs font-medium text-zinc-400">IPK • {farhanProfile.education.semester}</p>
             </div>
             <span class="rounded-full border border-white/15 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300">•••</span>
           </div>

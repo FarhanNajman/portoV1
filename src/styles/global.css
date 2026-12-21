@@ -200,20 +200,50 @@
   animation: mlCardGlitch3s 3s steps(2, end) infinite;
 }
 
-.folder-card .folder-paper-1,
-.folder-card .folder-paper-2,
-.folder-card .folder-paper-3 {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+.folder-card {
+  perspective: 1000px;
 }
 
-.folder-card:hover .folder-paper-1 {
-  transform: translateY(-28px) rotate(-8deg) scale(1.03);
+.book-pages-wrap {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
-.folder-card:hover .folder-paper-2 {
-  transform: translateY(-34px) rotate(2deg) scale(1.05);
+
+.book-page-left {
+  transform-origin: right center;
+  transform: rotateY(72deg) scale(0.88);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
-.folder-card:hover .folder-paper-3 {
-  transform: translateY(-26px) rotate(10deg) scale(1.03);
+
+.book-page-right {
+  transform-origin: left center;
+  transform: rotateY(-72deg) scale(0.88);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.book-cover-front {
+  transform-origin: bottom center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-card:hover .book-pages-wrap {
+  transform: translateY(-48px);
+}
+
+.folder-card:hover .book-page-left {
+  transform: rotateY(16deg) scale(1);
+  opacity: 1;
+}
+
+.folder-card:hover .book-page-right {
+  transform: rotateY(-16deg) scale(1);
+  opacity: 1;
+}
+
+.folder-card:hover .book-cover-front {
+  transform: rotateX(-26deg);
 }
 
 @keyframes ghostBob {

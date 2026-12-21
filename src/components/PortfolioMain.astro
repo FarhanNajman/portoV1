@@ -628,36 +628,34 @@ const year = new Date().getFullYear();
         </div>
       </div>
 
-      <div class="lg:col-span-7">
+      <div class="space-y-6 lg:col-span-7">
+        <!-- Feedback / Testimonial Form -->
         <div class="glitch-card reveal-up rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
           <h3 class="text-xl font-extrabold text-zinc-950">{t.contact.formTitle}</h3>
-          <form id="farhan-contact-form" data-email={farhanProfile.email} class="mt-5 space-y-4">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label for="c-name" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formName}</label>
-                <input
-                  id="c-name"
-                  type="text"
-                  required
-                  class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
-                />
-              </div>
-              <div>
-                <label for="c-email" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formEmail}</label>
-                <input
-                  id="c-email"
-                  type="email"
-                  required
-                  class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
-                />
-              </div>
+          <p class="mt-1 text-xs text-zinc-500 sm:text-sm">{t.contact.formSubtitle}</p>
+
+          <form
+            id="farhan-feedback-form"
+            data-anon={t.contact.anonymousLabel}
+            data-sent={t.contact.formSent}
+            class="mt-5 space-y-4"
+          >
+            <div>
+              <label for="fb-name" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formName}</label>
+              <input
+                id="fb-name"
+                type="text"
+                placeholder={t.contact.formNamePlaceholder}
+                class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
+              />
             </div>
             <div>
-              <label for="c-msg" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formMessage}</label>
+              <label for="fb-msg" class="mb-1 block text-xs font-bold text-zinc-700">{t.contact.formMessage}</label>
               <textarea
-                id="c-msg"
-                rows="4"
+                id="fb-msg"
+                rows="3"
                 required
+                placeholder={t.contact.formMessagePlaceholder}
                 class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:bg-white"
               ></textarea>
             </div>
@@ -667,8 +665,23 @@ const year = new Date().getFullYear();
             >
               <span>{t.contact.formSubmit}</span>
             </button>
-            <p class="text-center text-xs text-zinc-500">{t.contact.formNote}</p>
+            <p id="fb-status" class="hidden text-center text-xs font-semibold text-zinc-700"></p>
           </form>
+        </div>
+
+        <!-- Displayed Feedback / Comments List -->
+        <div class="glitch-card reveal-up rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="mb-4 flex items-center justify-between">
+            <h4 class="text-base font-extrabold text-zinc-950">
+              {t.contact.feedTitle} (<span id="fb-count">0</span>)
+            </h4>
+          </div>
+
+          <div id="fb-list" class="max-h-72 space-y-3 overflow-y-auto pr-1">
+            <p id="fb-empty" class="py-4 text-center text-xs text-zinc-400">
+              {t.contact.feedEmpty}
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -1108,16 +1121,92 @@ const year = new Date().getFullYear();
     }
   });
 
-  const form = document.getElementById('farhan-contact-form');
-  form?.addEventListener('submit', (e) => {
+  // Visitor Feedback / Comments (optional name -> Anonim, saved in localStorage)
+  const fbForm = document.getElementById('farhan-feedback-form');
+  const fbList = document.getElementById('fb-list');
+  const fbEmpty = document.getElementById('fb-empty');
+  const fbCount = document.getElementById('fb-count');
+  const fbStatus = document.getElementById('fb-status');
+  const FB_STORAGE_KEY = 'fn_visitor_feedback_v1';
+
+  function renderFeedbackItem(name, message, date) {
+    if (!fbList) return;
+    if (fbEmpty) fbEmpty.classList.add('hidden');
+
+    const card = document.createElement('div');
+    card.className = 'flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5';
+
+    const left = document.createElement('div');
+    left.className = 'flex items-start gap-3 min-w-0';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-xs font-bold text-white uppercase';
+    avatar.textContent = name.slice(0, 1);
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'min-w-0';
+
+    const author = document.createElement('p');
+    author.className = 'text-sm font-bold text-zinc-950';
+    author.textContent = name;
+
+    const body = document.createElement('p');
+    body.className = 'mt-0.5 break-words text-xs leading-relaxed text-zinc-600';
+    body.textContent = message;
+
+    const time = document.createElement('span');
+    time.className = 'font-mono-code shrink-0 text-[11px] text-zinc-400';
+    time.textContent = date;
+
+    textWrap.appendChild(author);
+    textWrap.appendChild(body);
+    left.appendChild(avatar);
+    left.appendChild(textWrap);
+    card.appendChild(left);
+    card.appendChild(time);
+    fbList.prepend(card);
+  }
+
+  function updateFeedbackCount() {
+    if (!fbCount || !fbList) return;
+    const count = fbList.querySelectorAll('div.rounded-xl').length;
+    fbCount.textContent = String(count);
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
+    saved.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
+    updateFeedbackCount();
+  } catch {}
+
+  fbForm?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const targetEmail = form.getAttribute('data-email') || 'farhannajman2217@gmail.com';
-    const name = document.getElementById('c-name')?.value?.trim() || '';
-    const sender = document.getElementById('c-email')?.value?.trim() || '';
-    const msg = document.getElementById('c-msg')?.value?.trim() || '';
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${sender}\n\n${msg}`);
-    window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+    const anonLabel = fbForm.getAttribute('data-anon') || 'Anonim';
+    const sentLabel = fbForm.getAttribute('data-sent') || 'Terima kasih!';
+    const nameInput = document.getElementById('fb-name');
+    const msgInput = document.getElementById('fb-msg');
+
+    const rawName = nameInput?.value?.trim() || '';
+    const finalName = rawName || anonLabel;
+    const message = msgInput?.value?.trim() || '';
+    if (!message) return;
+
+    const date = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    renderFeedbackItem(finalName, message, date);
+    updateFeedbackCount();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
+      saved.push({ name: finalName, message, date });
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(saved));
+    } catch {}
+
+    fbForm.reset();
+    if (fbStatus) {
+      fbStatus.textContent = sentLabel;
+      fbStatus.classList.remove('hidden');
+      setTimeout(() => fbStatus.classList.add('hidden'), 3000);
+    }
   });
 
   // Localized Cursor Glitch on About Portrait

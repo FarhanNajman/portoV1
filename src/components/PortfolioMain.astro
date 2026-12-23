@@ -1204,24 +1204,41 @@ const year = new Date().getFullYear();
   window.__openPortfolioModal = openModalWithData;
   window.__openLightbox = openLightbox;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
-    saved.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
-    updateFeedbackCount();
-  } catch {}
-
-  window.addEventListener('fn-feedback-updated', () => {
+  async function loadFeedbackFeed() {
     if (!fbList) return;
     fbList.querySelectorAll('div.rounded-xl').forEach((el) => el.remove());
-    try {
-      const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
-      if (!saved.length && fbEmpty) fbEmpty.classList.remove('hidden');
-      saved.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
-    } catch {}
-    updateFeedbackCount();
-  });
+    let items = [];
+    let usedCloud = false;
 
-  fbForm?.addEventListener('submit', (e) => {
+    try {
+      const res = await fetch('/api/feedback');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.configured) {
+          usedCloud = true;
+          items = Array.isArray(data.items) ? data.items : [];
+        }
+      }
+    } catch {}
+
+    if (!usedCloud) {
+      try {
+        items = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
+      } catch {}
+    }
+
+    if (!items.length && fbEmpty) {
+      fbEmpty.classList.remove('hidden');
+    } else {
+      items.forEach((item) => renderFeedbackItem(item.name, item.message, item.date));
+    }
+    updateFeedbackCount();
+  }
+
+  loadFeedbackFeed();
+  window.addEventListener('fn-feedback-updated', loadFeedbackFeed);
+
+  fbForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const anonLabel = fbForm.getAttribute('data-anon') || 'Anonim';
     const sentLabel = fbForm.getAttribute('data-sent') || 'Terima kasih!';
@@ -1234,14 +1251,30 @@ const year = new Date().getFullYear();
     if (!message) return;
 
     const date = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    renderFeedbackItem(finalName, message, date);
-    updateFeedbackCount();
+    let savedToCloud = false;
 
     try {
-      const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
-      saved.push({ name: finalName, message, date });
-      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(saved));
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: finalName, message, date }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.configured) savedToCloud = true;
+      }
     } catch {}
+
+    if (!savedToCloud) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || '[]');
+        saved.push({ name: finalName, message, date });
+        localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(saved));
+      } catch {}
+    }
+
+    renderFeedbackItem(finalName, message, date);
+    updateFeedbackCount();
 
     fbForm.reset();
     if (fbStatus) {
